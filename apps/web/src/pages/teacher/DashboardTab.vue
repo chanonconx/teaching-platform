@@ -2,20 +2,22 @@
   <div class="q-mt-md">
     <q-inner-loading :showing="loading" />
     <template v-if="data">
-      <div class="row items-center justify-between q-mb-md">
-        <div>
+      <div class="row items-center justify-between q-col-gutter-sm q-mb-md">
+        <div class="col-12 col-md-auto">
           <div class="text-h6 text-weight-bold text-dark">ภาพรวมผลการเรียนและคะแนน</div>
           <div class="text-caption text-grey-7">ติดตามอัตราการส่งงาน การกระจายของคะแนน และผลคะแนนรายบุคคล</div>
         </div>
-        <q-btn
-          unelevated
-          color="positive"
-          icon="file_download"
-          label="ส่งออก Excel (.xlsx)"
-          :loading="exporting"
-          class="text-weight-bold shadow-1"
-          @click="exportXlsx"
-        />
+        <div class="col-12 col-md-auto">
+          <q-btn
+            unelevated
+            color="positive"
+            icon="file_download"
+            label="ส่งออก Excel (.xlsx)"
+            :loading="exporting"
+            class="text-weight-bold shadow-1 full-width-xs"
+            @click="exportXlsx"
+          />
+        </div>
       </div>
 
       <!-- KPI Stat Cards -->

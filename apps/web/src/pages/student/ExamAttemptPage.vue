@@ -2,9 +2,9 @@
   <q-layout view="hHh lpR fFf">
     <q-header class="bg-dark text-white" style="border-bottom: 1px solid #334155">
       <q-toolbar class="q-py-xs">
-        <div class="row items-center">
+        <div class="row items-center no-wrap ellipsis col">
           <q-icon name="quiz" size="22px" color="primary" class="q-mr-sm" />
-          <q-toolbar-title class="text-subtitle1 text-weight-bold">{{ attempt?.exam?.title ?? 'กำลังโหลด...' }}</q-toolbar-title>
+          <q-toolbar-title class="text-subtitle1 text-weight-bold ellipsis">{{ attempt?.exam?.title ?? 'กำลังโหลด...' }}</q-toolbar-title>
         </div>
         <q-space />
         <q-chip
@@ -13,21 +13,21 @@
           rounded
           color="red-1"
           text-color="red-9"
-          class="text-weight-bold q-px-sm"
+          class="text-weight-bold q-px-sm gt-xs"
           style="border: 1px solid rgba(239, 68, 68, 0.4)"
         >
-          <q-icon name="shield" size="14px" class="q-mr-xs" /> Anti-Cheat ป้องกันสลับหน้าต่าง
+          <q-icon name="shield" size="14px" class="q-mr-xs" /> Anti-Cheat
         </q-chip>
         <q-chip
           dense
           rounded
           :color="saveState === 'saving' ? 'amber-1' : saveState === 'error' ? 'red-1' : 'green-1'"
           :text-color="saveState === 'saving' ? 'amber-9' : saveState === 'error' ? 'red-9' : 'green-9'"
-          class="q-mx-sm text-weight-medium q-px-sm"
+          class="q-mx-xs text-weight-medium q-px-sm"
         >
           <q-spinner-dots v-if="saveState === 'saving'" size="14px" class="q-mr-xs" />
           <q-icon v-else :name="saveState === 'error' ? 'error' : 'cloud_done'" size="14px" class="q-mr-xs" />
-          {{ saveState === 'saving' ? 'กำลังบันทึก...' : saveState === 'error' ? 'บันทึกไม่สำเร็จ' : 'บันทึกคำตอบอัตโนมัติแล้ว' }}
+          <span class="gt-xs">{{ saveState === 'saving' ? 'กำลังบันทึก...' : saveState === 'error' ? 'บันทึกไม่สำเร็จ' : 'บันทึกคำตอบอัตโนมัติแล้ว' }}</span>
         </q-chip>
         <q-chip
           v-if="remaining != null"

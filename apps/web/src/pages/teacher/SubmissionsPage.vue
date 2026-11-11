@@ -46,7 +46,7 @@
             </div>
           </div>
 
-          <div class="col-12 col-md-5 row items-center justify-end q-gutter-sm q-mt-sm-md">
+          <div class="col-12 col-md-5 row items-center justify-start justify-md-end q-gutter-sm q-mt-sm q-mt-md-none">
             <div class="toggle-segmented">
               <q-btn-toggle
                 v-model="view"

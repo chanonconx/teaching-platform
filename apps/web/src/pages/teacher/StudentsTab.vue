@@ -1,16 +1,16 @@
 <template>
   <div class="q-mt-md">
-    <div class="row items-center justify-between q-mb-md">
-      <div>
+    <div class="row items-center justify-between q-col-gutter-sm q-mb-md">
+      <div class="col-12 col-md-auto">
         <div class="text-subtitle1 text-weight-bold text-dark">นิสิตในชั้นเรียน ({{ rows.length }})</div>
         <div class="text-caption text-grey-7">จัดการรายชื่อนิสิต การอนุมัติเข้าห้อง และนำเข้าข้อมูล</div>
       </div>
-      <div class="row items-center q-gutter-sm">
-        <q-input v-model="filter" dense outlined placeholder="ค้นหาชื่อ / รหัสนิสิต" style="min-width: 220px" class="bg-white" clearable>
+      <div class="col-12 col-md-auto row items-center q-gutter-sm">
+        <q-input v-model="filter" dense outlined placeholder="ค้นหาชื่อ / รหัสนิสิต" class="bg-white col-12 col-sm-auto" style="min-width: 180px" clearable>
           <template #prepend><q-icon name="search" size="18px" color="grey-6" /></template>
         </q-input>
-        <q-btn outline color="primary" icon="upload_file" label="นำเข้า CSV/Excel" class="text-weight-bold" unelevated @click="importDialog = true" />
-        <q-btn color="primary" icon="person_add" label="เพิ่มนิสิต" class="text-weight-bold shadow-1" unelevated @click="addDialog = true" />
+        <q-btn outline color="primary" icon="upload_file" label="นำเข้า" class="text-weight-bold col col-sm-auto" unelevated @click="importDialog = true" />
+        <q-btn color="primary" icon="person_add" label="เพิ่มนิสิต" class="text-weight-bold shadow-1 col col-sm-auto" unelevated @click="addDialog = true" />
       </div>
     </div>
 

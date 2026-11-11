@@ -1,8 +1,8 @@
 <template>
   <q-page class="page-container">
     <!-- Top Banner / Header -->
-    <div class="row items-center justify-between q-mb-lg">
-      <div>
+    <div class="row items-center justify-between q-col-gutter-sm q-mb-lg">
+      <div class="col-12 col-sm-auto">
         <div class="text-h5 text-weight-bold text-dark row items-center">
           <q-icon name="school" color="primary" class="q-mr-sm" size="30px" />
           ชั้นเรียนที่สอน
@@ -11,13 +11,15 @@
           จัดการเนื้อหา สื่อการสอน มอบหมายงาน และตรวจข้อสอบในชั้นเรียนของคุณ
         </div>
       </div>
-      <q-btn
-        unelevated
-        class="bg-gradient-primary text-white text-weight-bold shadow-2 q-px-md q-py-sm"
-        icon="add"
-        label="สร้างชั้นเรียนใหม่"
-        @click="openCreate"
-      />
+      <div class="col-12 col-sm-auto">
+        <q-btn
+          unelevated
+          class="bg-gradient-primary text-white text-weight-bold shadow-2 q-px-md q-py-sm full-width-xs"
+          icon="add"
+          label="สร้างชั้นเรียนใหม่"
+          @click="openCreate"
+        />
+      </div>
     </div>
 
     <q-inner-loading :showing="loading" />
