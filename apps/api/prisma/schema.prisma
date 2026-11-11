@@ -1,0 +1,409 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  TEACHER
+  STUDENT
+}
+
+enum MemberStatus {
+  PENDING
+  ACTIVE
+  REMOVED
+}
+
+enum AssignmentType {
+  FILE
+  CODE
+}
+
+enum SubmissionStatus {
+  NOT_SUBMITTED
+  SUBMITTED
+  LATE
+  GRADED
+  RETURNED
+}
+
+enum QuestionType {
+  MULTIPLE_CHOICE
+  TRUE_FALSE
+  FILL_BLANK
+  ESSAY
+  CODE
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  LOCKED
+  SUBMITTED
+  CLOSED
+  GRADED
+}
+
+enum ViolationType {
+  TAB_HIDDEN
+  WINDOW_BLUR
+  HEARTBEAT_LOST
+}
+
+enum TeacherDecision {
+  RESUME
+  RESTART
+  CLOSE
+}
+
+enum CodeLanguage {
+  PYTHON
+  C
+  CPP
+  JAVA
+  JAVASCRIPT
+}
+
+enum JudgeStatus {
+  QUEUED
+  RUNNING
+  ACCEPTED
+  WRONG_ANSWER
+  TIME_LIMIT
+  MEMORY_LIMIT
+  RUNTIME_ERROR
+  COMPILE_ERROR
+  INTERNAL_ERROR
+}
+
+enum CodeRunMode {
+  RUN
+  SUBMIT
+}
+
+enum VideoResumePolicy {
+  RESUME
+  RESTART_ON_EXIT
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  firstName    String
+  lastName     String
+  studentId    String?  @unique
+  role         Role
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  ownedClasses  Class[]          @relation("ClassOwner")
+  memberships   ClassMember[]
+  submissions   Submission[]
+  codeSubs      CodeSubmission[]
+  attempts      ExamAttempt[]
+  videoProgress VideoProgress[]
+  notifications Notification[]
+  refreshTokens RefreshToken[]
+  files         StoredFile[]
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Class {
+  id              String   @id @default(uuid())
+  name            String
+  courseCode      String
+  semester        String
+  academicYear    String
+  joinCode        String   @unique
+  requireApproval Boolean  @default(false)
+  ownerId         String
+  owner           User     @relation("ClassOwner", fields: [ownerId], references: [id])
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  members     ClassMember[]
+  assignments Assignment[]
+  exams       Exam[]
+  videos      Video[]
+}
+
+model ClassMember {
+  id       String       @id @default(uuid())
+  classId  String
+  class    Class        @relation(fields: [classId], references: [id], onDelete: Cascade)
+  userId   String
+  user     User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status   MemberStatus @default(ACTIVE)
+  joinedAt DateTime     @default(now())
+
+  @@unique([classId, userId])
+}
+
+model StoredFile {
+  id           String   @id @default(uuid())
+  key          String   @unique
+  originalName String
+  mimeType     String
+  size         Int
+  uploadedById String
+  uploadedBy   User     @relation(fields: [uploadedById], references: [id])
+  createdAt    DateTime @default(now())
+}
+
+model Assignment {
+  id             String         @id @default(uuid())
+  classId        String
+  class          Class          @relation(fields: [classId], references: [id], onDelete: Cascade)
+  type           AssignmentType @default(FILE)
+  title          String
+  description    String         @default("")
+  attachmentIds  String[]
+  maxScore       Float          @default(10)
+  dueAt          DateTime?
+  allowLate      Boolean        @default(true)
+  latePenaltyPct Float          @default(0)
+  published      Boolean        @default(true)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  submissions Submission[]
+  codeProblem CodeProblem?
+}
+
+model Submission {
+  id           String           @id @default(uuid())
+  assignmentId String
+  assignment   Assignment       @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  studentId    String
+  student      User             @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  text         String           @default("")
+  fileIds      String[]
+  status       SubmissionStatus @default(SUBMITTED)
+  isLate       Boolean          @default(false)
+  submittedAt  DateTime         @default(now())
+  score        Float?
+  finalScore   Float?
+  feedback     String?
+  gradedAt     DateTime?
+  returnedAt   DateTime?
+
+  @@unique([assignmentId, studentId])
+}
+
+model CodeProblem {
+  id             String         @id @default(uuid())
+  assignmentId   String?        @unique
+  assignment     Assignment?    @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  examQuestionId String?        @unique
+  examQuestion   ExamQuestion?  @relation(fields: [examQuestionId], references: [id], onDelete: Cascade)
+  statement      String         @default("")
+  languages      CodeLanguage[]
+  timeLimitSec   Float          @default(2)
+  memoryLimitMb  Int            @default(128)
+  testCases      TestCase[]
+  submissions    CodeSubmission[]
+}
+
+model TestCase {
+  id             String      @id @default(uuid())
+  problemId      String
+  problem        CodeProblem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  input          String
+  expectedOutput String
+  isSample       Boolean     @default(false)
+  weight         Float       @default(1)
+  order          Int         @default(0)
+}
+
+model CodeSubmission {
+  id         String       @id @default(uuid())
+  problemId  String
+  problem    CodeProblem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  studentId  String
+  student    User         @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  mode       CodeRunMode
+  language   CodeLanguage
+  sourceCode String
+  status     JudgeStatus  @default(QUEUED)
+  score      Float?
+  passed     Int          @default(0)
+  total      Int          @default(0)
+  compileLog String?
+  teacherComment String?
+  createdAt  DateTime     @default(now())
+  finishedAt DateTime?
+  results    CodeTestResult[]
+
+  @@index([problemId, studentId])
+}
+
+model CodeTestResult {
+  id           String         @id @default(uuid())
+  submissionId String
+  submission   CodeSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  testCaseId   String
+  status       JudgeStatus
+  stdout       String?
+  stderr       String?
+  timeSec      Float?
+  memoryKb     Int?
+}
+
+model Exam {
+  id                String    @id @default(uuid())
+  classId           String
+  class             Class     @relation(fields: [classId], references: [id], onDelete: Cascade)
+  title             String
+  description       String    @default("")
+  openAt            DateTime?
+  closeAt           DateTime?
+  durationMin       Int?
+  shuffleQuestions  Boolean   @default(false)
+  shuffleOptions    Boolean   @default(false)
+  antiCheat         Boolean   @default(true)
+  heartbeatSec      Int       @default(5)
+  heartbeatGraceSec Int       @default(15)
+  showResult        Boolean   @default(true)
+  published         Boolean   @default(false)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  questions ExamQuestion[]
+  attempts  ExamAttempt[]
+}
+
+model ExamQuestion {
+  id              String       @id @default(uuid())
+  examId          String
+  exam            Exam         @relation(fields: [examId], references: [id], onDelete: Cascade)
+  type            QuestionType
+  order           Int
+  prompt          String
+  points          Float        @default(1)
+  acceptedAnswers String[]
+  options         QuestionOption[]
+  codeProblem     CodeProblem?
+  answers         ExamAnswer[]
+}
+
+model QuestionOption {
+  id         String       @id @default(uuid())
+  questionId String
+  question   ExamQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  text       String
+  isCorrect  Boolean      @default(false)
+  order      Int
+}
+
+model ExamAttempt {
+  id            String        @id @default(uuid())
+  examId        String
+  exam          Exam          @relation(fields: [examId], references: [id], onDelete: Cascade)
+  studentId     String
+  student       User          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  attemptNo     Int           @default(1)
+  status        AttemptStatus @default(IN_PROGRESS)
+  questionOrder String[]
+  startedAt     DateTime      @default(now())
+  deadlineAt    DateTime?
+  submittedAt   DateTime?
+  autoScore     Float?
+  manualScore   Float?
+  totalScore    Float?
+  lastHeartbeat DateTime?
+  lockedAt      DateTime?
+  answers       ExamAnswer[]
+  violations    ExamViolation[]
+
+  @@unique([examId, studentId, attemptNo])
+}
+
+model ExamAnswer {
+  id               String       @id @default(uuid())
+  attemptId        String
+  attempt          ExamAttempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  questionId       String
+  question         ExamQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  optionId         String?
+  text             String?
+  codeSubmissionId String?
+  isCorrect        Boolean?
+  score            Float?
+  feedback         String?
+  updatedAt        DateTime     @updatedAt
+
+  @@unique([attemptId, questionId])
+}
+
+model ExamViolation {
+  id          String           @id @default(uuid())
+  attemptId   String
+  attempt     ExamAttempt      @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  type        ViolationType
+  occurredAt  DateTime         @default(now())
+  returnedAt  DateTime?
+  durationSec Int?
+  decision    TeacherDecision?
+  decidedAt   DateTime?
+  decidedById String?
+  note        String?
+}
+
+model Video {
+  id            String            @id @default(uuid())
+  classId       String
+  class         Class             @relation(fields: [classId], references: [id], onDelete: Cascade)
+  title         String
+  description   String            @default("")
+  fileId        String
+  durationSec   Float?
+  forceComplete Boolean           @default(false)
+  resumePolicy  VideoResumePolicy @default(RESUME)
+  order         Int               @default(0)
+  createdAt     DateTime          @default(now())
+  progress      VideoProgress[]
+}
+
+model VideoProgress {
+  id           String    @id @default(uuid())
+  videoId      String
+  video        Video     @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  studentId    String
+  student      User      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  lastPosition Float     @default(0)
+  maxPosition  Float     @default(0)
+  watchedPct   Float     @default(0)
+  completed    Boolean   @default(false)
+  completedAt  DateTime?
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([videoId, studentId])
+}
+
+model Notification {
+  id        String    @id @default(uuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  title     String
+  body      String
+  data      Json?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, createdAt])
+}
