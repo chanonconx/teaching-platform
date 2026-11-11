@@ -1,6 +1,6 @@
 <template>
   <div class="q-mt-md">
-    <div class="row items-center justify-between q-col-gutter-sm q-mb-md">
+    <div class="row items-center justify-between q-mb-md" style="gap: 12px">
       <div class="col-12 col-md-auto">
         <div class="text-subtitle1 text-weight-bold text-dark">นิสิตในชั้นเรียน ({{ rows.length }})</div>
         <div class="text-caption text-grey-7">จัดการรายชื่อนิสิต การอนุมัติเข้าห้อง และนำเข้าข้อมูล</div>

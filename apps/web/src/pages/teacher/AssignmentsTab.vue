@@ -1,12 +1,12 @@
 <template>
   <div class="q-mt-md">
-    <div class="row items-center justify-between q-col-gutter-sm q-mb-md">
+    <div class="row items-center justify-between q-mb-md" style="gap: 12px">
       <div>
         <div class="text-subtitle1 text-weight-bold text-dark">งานและแบบฝึกหัด ({{ rows.length }})</div>
         <div class="text-caption text-grey-7">มอบหมายงาน ตรวจการส่ง และให้คะแนนนักศึกษา</div>
       </div>
       <q-btn
-        class="bg-gradient-primary text-white text-weight-bold shadow-1"
+        class="bg-gradient-primary text-white text-weight-bold shadow-1 full-width-xs"
         icon="add"
         label="สร้างงานใหม่"
         unelevated
@@ -29,7 +29,7 @@
         class="assignment-row-card card-hover cursor-pointer"
         @click="$router.push({ name: 't-submissions', params: { aid: a.id } })"
       >
-        <div class="row items-center q-pa-md justify-between q-col-gutter-sm">
+        <div class="row items-center q-pa-md justify-between" style="gap: 12px">
           <div class="row items-center col-12 col-md-8 no-wrap">
             <div
               :class="['icon-bubble q-mr-md flex flex-center', a.type === 'CODE' ? 'bg-purple-1 text-accent' : 'bg-indigo-1 text-primary']"

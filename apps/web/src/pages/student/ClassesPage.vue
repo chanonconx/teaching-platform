@@ -1,7 +1,7 @@
 <template>
   <q-page class="page-container">
     <!-- Top Header -->
-    <div class="row items-center justify-between q-col-gutter-sm q-mb-lg">
+    <div class="row items-center justify-between q-mb-lg" style="gap: 12px">
       <div class="col-12 col-sm-auto">
         <div class="text-h5 text-weight-bold text-dark row items-center">
           <q-icon name="school" color="teal-7" class="q-mr-sm" size="30px" />

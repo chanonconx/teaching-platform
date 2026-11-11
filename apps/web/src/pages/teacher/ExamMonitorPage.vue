@@ -7,7 +7,7 @@
         <q-breadcrumbs-el label="ข้อสอบ" :to="{ name: 't-class', params: { id: data.exam.classId }, query: { tab: 'exams' } }" />
         <q-breadcrumbs-el :label="data.exam.title" />
       </q-breadcrumbs>
-      <div class="row items-center justify-between q-col-gutter-sm q-mb-md">
+      <div class="row items-center justify-between q-mb-md" style="gap: 12px">
         <div class="col-12 col-md-auto">
           <div class="text-h5 text-weight-bold">{{ data.exam.title }} <q-badge v-if="data.exam.antiCheat" color="red" class="q-ml-xs">anti-cheat</q-badge></div>
           <div class="text-caption text-grey-7 q-mt-xs">{{ data.exam.totalPoints }} คะแนน · {{ data.exam.durationMin ? `${data.exam.durationMin} นาที` : 'ไม่จับเวลา' }} · {{ socket.connected ? 'realtime เชื่อมต่อแล้ว' : 'realtime ขาดการเชื่อมต่อ' }}</div>

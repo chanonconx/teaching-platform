@@ -100,26 +100,44 @@
       <!-- Test Cases List -->
       <div v-else class="q-gutter-y-md">
         <q-card v-for="(tc, i) in modelValue.testCases" :key="i" class="testcase-card shadow-1 overflow-hidden">
-          <div class="bg-grey-1 q-px-md q-py-sm row items-center justify-between border-bottom">
-            <div class="row items-center q-gutter-x-sm">
-              <span class="case-number-badge">Case #{{ i + 1 }}</span>
-              <q-toggle
-                :model-value="tc.isSample"
-                color="positive"
-                dense
-                label="ตัวอย่าง (เปิดเผยให้นิสิตเห็น)"
-                @update:model-value="setCase(i, 'isSample', $event)"
-              />
+          <div class="bg-grey-1 q-px-md q-py-sm row items-center justify-between border-bottom" style="gap: 8px">
+            <div class="col-12 col-sm-auto row items-center justify-between q-gutter-x-sm">
+              <div class="row items-center q-gutter-x-xs no-wrap">
+                <span class="case-number-badge">Case #{{ i + 1 }}</span>
+                <q-toggle
+                  :model-value="tc.isSample"
+                  color="positive"
+                  dense
+                  label="ตัวอย่าง"
+                  @update:model-value="setCase(i, 'isSample', $event)"
+                >
+                  <q-tooltip>เปิดเผย Input/Output นี้ให้นิสิตเห็นเป็นตัวอย่าง</q-tooltip>
+                </q-toggle>
+              </div>
+
+              <!-- Mobile delete button on top right -->
+              <div class="lt-sm">
+                <q-btn
+                  flat
+                  dense
+                  round
+                  size="sm"
+                  icon="delete"
+                  color="negative"
+                  @click="removeCase(i)"
+                />
+              </div>
             </div>
 
-            <div class="row items-center q-gutter-x-sm">
-              <div class="row items-center">
-                <span class="text-caption text-grey-7 q-mr-xs">น้ำหนักคะแนน:</span>
+            <div class="col-12 col-sm-auto row items-center justify-between justify-sm-end q-gutter-x-sm q-mt-xs q-mt-sm-none">
+              <div class="row items-center no-wrap">
+                <span class="text-caption text-grey-7 q-mr-xs">น้ำหนัก:</span>
                 <q-input
                   :model-value="tc.weight"
                   type="number"
                   dense
                   outlined
+                  class="bg-white"
                   style="width: 80px"
                   step="0.5"
                   min="0.1"
@@ -133,6 +151,7 @@
                 size="sm"
                 icon="delete"
                 color="negative"
+                class="gt-xs"
                 @click="removeCase(i)"
               >
                 <q-tooltip>ลบเคสนี้</q-tooltip>

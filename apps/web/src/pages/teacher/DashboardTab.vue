@@ -2,7 +2,7 @@
   <div class="q-mt-md">
     <q-inner-loading :showing="loading" />
     <template v-if="data">
-      <div class="row items-center justify-between q-col-gutter-sm q-mb-md">
+      <div class="row items-center justify-between q-mb-md" style="gap: 12px">
         <div class="col-12 col-md-auto">
           <div class="text-h6 text-weight-bold text-dark">ภาพรวมผลการเรียนและคะแนน</div>
           <div class="text-caption text-grey-7">ติดตามอัตราการส่งงาน การกระจายของคะแนน และผลคะแนนรายบุคคล</div>

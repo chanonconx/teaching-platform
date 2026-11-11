@@ -146,7 +146,7 @@
         </q-card>
 
         <!-- Form Actions (Responsive on mobile) -->
-        <div class="row items-center justify-between q-col-gutter-sm q-mb-xl">
+        <div class="row items-center justify-between q-mb-xl" style="gap: 12px">
           <div class="col-12 col-sm-auto">
             <q-btn flat no-caps color="grey-8" label="ย้อนกลับ" icon="arrow_back" @click="$router.back()" class="full-width-xs" />
           </div>

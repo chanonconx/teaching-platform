@@ -1,12 +1,12 @@
 <template>
   <div class="q-mt-md">
-    <div class="row items-center justify-between q-col-gutter-sm q-mb-md">
+    <div class="row items-center justify-between q-mb-md" style="gap: 12px">
       <div>
         <div class="text-subtitle1 text-weight-bold text-dark">วิดีโอและคลิปสื่อการสอน ({{ rows.length }})</div>
         <div class="text-caption text-grey-7">อัปโหลดไฟล์วิดีโอ หรือแนบลิงก์ YouTube พร้อมระบบติดตามการรับชม</div>
       </div>
       <q-btn
-        class="bg-gradient-teal text-white text-weight-bold shadow-1"
+        class="bg-gradient-teal text-white text-weight-bold shadow-1 full-width-xs"
         icon="video_call"
         label="เพิ่มคลิปวิดีโอ"
         unelevated
@@ -29,7 +29,7 @@
         class="video-row-card card-hover cursor-pointer"
         @click="openProgress(v)"
       >
-        <div class="row items-center q-pa-md justify-between q-col-gutter-sm">
+        <div class="row items-center q-pa-md justify-between" style="gap: 12px">
           <div class="row items-center col-12 col-md-8 no-wrap">
             <div :class="['icon-bubble q-mr-md flex flex-center', v.youtubeUrl ? 'bg-red-1 text-negative' : 'bg-teal-1 text-teal-8']">
               <q-icon :name="v.youtubeUrl ? 'smart_display' : 'movie'" size="26px" />

@@ -179,7 +179,7 @@
           <q-separator />
 
           <!-- Card Actions (Responsive on mobile) -->
-          <q-card-actions class="q-pa-md bg-grey-1 row items-center justify-between q-col-gutter-sm">
+          <q-card-actions class="q-pa-md bg-grey-1 row items-center justify-between" style="gap: 12px">
             <div class="col-12 col-sm-auto">
               <q-btn flat no-caps color="grey-8" label="ย้อนกลับ" icon="arrow_back" @click="$router.back()" class="full-width-xs" />
             </div>

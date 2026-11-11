@@ -14,7 +14,7 @@
     >
       <!-- Question Card Header (Fully Responsive on Mobile & Desktop) -->
       <div class="question-header-bar q-pa-sm q-px-md border-bottom bg-grey-1">
-        <div class="row items-center justify-between q-col-gutter-xs">
+        <div class="row items-center justify-between" style="gap: 8px">
           <!-- Top / Left Bar: Arrows, Question Badge & Mobile Actions -->
           <div class="col-12 col-sm-auto row items-center justify-between q-gutter-x-sm">
             <div class="row items-center q-gutter-x-xs no-wrap">

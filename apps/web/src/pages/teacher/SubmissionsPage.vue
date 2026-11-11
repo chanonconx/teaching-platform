@@ -276,7 +276,7 @@
                     unelevated
                     icon="check"
                     label="บันทึกคะแนน"
-                    class="text-weight-bold q-px-lg shadow-1 col-12 col-sm-auto"
+                    class="text-weight-bold q-px-lg col-12 col-sm-auto"
                     :loading="saving"
                     @click="doGrade"
                   />
