@@ -116,12 +116,14 @@ export const examsApi = {
   remove: (id: string) => d(api.delete(`/exams/${id}`)),
   setQuestions: (id: string, questions: ExamQuestion[]) => d<ExamQuestion[]>(api.put(`/exams/${id}/questions`, { questions })),
   start: (id: string) => d<ExamAttempt>(api.post(`/exams/${id}/attempts`)),
-  attempts: (id: string) => d<ExamAttempt[]>(api.get(`/exams/${id}/attempts`)),
+  attempts: (id: string) => d<{ exam: any; rows: any[] }>(api.get(`/exams/${id}/attempts`)),
   attempt: (attemptId: string) => d<ExamAttempt>(api.get(`/attempts/${attemptId}`)),
   answer: (attemptId: string, questionId: string, body: { optionId?: string | null; text?: string | null }) =>
     d<ExamAnswerLike>(api.put(`/attempts/${attemptId}/answers/${questionId}`, body)),
   submit: (attemptId: string) => d<ExamAttempt>(api.post(`/attempts/${attemptId}/submit`)),
   violation: (attemptId: string, type: string) => d(api.post(`/attempts/${attemptId}/violations`, { type })),
+  returned: (attemptId: string) => d(api.post(`/attempts/${attemptId}/returned`)),
+  heartbeat: (attemptId: string) => d(api.post(`/attempts/${attemptId}/heartbeat`)),
   violations: (attemptId: string) => d<any[]>(api.get(`/attempts/${attemptId}/violations`)),
   decision: (attemptId: string, decision: string, note?: string) =>
     d<{ attempt: ExamAttempt; newAttemptId?: string }>(api.post(`/attempts/${attemptId}/decision`, { decision, note })),

@@ -163,6 +163,9 @@ export interface ExamQuestion {
   codeProblem?: Partial<CodeProblem> | null;
 }
 
+/** คำถามที่มาจาก attempt (มี id เสมอ) */
+export type AttemptQuestion = ExamQuestion & { id: string; options: (QuestionOption & { id: string })[] };
+
 export interface Exam {
   id: string;
   classId: string;
@@ -225,7 +228,10 @@ export interface ExamAttempt {
   violations?: ExamViolation[];
   student?: User;
   exam?: Exam;
-  questions?: ExamQuestion[];
+  questions?: AttemptQuestion[];
+  totalPoints?: number;
+  remainingSec?: number | null;
+  violationCount?: number;
 }
 
 export interface Video {

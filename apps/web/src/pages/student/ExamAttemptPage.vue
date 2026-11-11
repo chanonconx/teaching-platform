@@ -1,7 +1,181 @@
 <template>
-  <q-page class="page-container">
-    <q-banner class="bg-grey-2">หน้านี้อยู่ระหว่างพัฒนา (milestone ถัดไป)</q-banner>
-  </q-page>
+  <q-layout view="hHh lpR fFf">
+    <q-header elevated class="bg-dark text-white">
+      <q-toolbar>
+        <q-toolbar-title class="text-subtitle1">{{ attempt?.exam?.title ?? 'กำลังโหลด...' }}</q-toolbar-title>
+        <q-chip v-if="attempt?.exam?.antiCheat" dense color="red" text-color="white" icon="gpp_maybe">anti-cheat</q-chip>
+        <q-chip dense :color="saveState === 'saving' ? 'orange' : saveState === 'error' ? 'red' : 'green'" text-color="white" class="q-mx-sm">
+          {{ saveState === 'saving' ? 'กำลังบันทึก...' : saveState === 'error' ? 'บันทึกไม่สำเร็จ' : 'บันทึกแล้ว' }}
+        </q-chip>
+        <q-chip v-if="remaining != null" dense :color="remaining < 60 ? 'red' : 'primary'" text-color="white" icon="timer">{{ fmtDuration(remaining) }}</q-chip>
+      </q-toolbar>
+    </q-header>
+
+    <q-page-container>
+      <q-page class="page-container">
+        <q-inner-loading :showing="!attempt" />
+        <div v-if="attempt" class="row q-col-gutter-md">
+          <!-- navigator -->
+          <div class="col-12 col-md-3">
+            <q-card flat bordered class="q-pa-sm" style="position: sticky; top: 66px">
+              <div class="text-caption text-grey q-mb-xs">ข้อ ({{ answeredCount }}/{{ attempt.questions!.length }} ตอบแล้ว)</div>
+              <div class="row q-gutter-xs">
+                <q-btn v-for="(q, i) in attempt.questions" :key="q.id" dense size="sm" :outline="!isAnswered(q.id)" :unelevated="isAnswered(q.id)"
+                  :color="current === i ? 'primary' : isAnswered(q.id) ? 'green' : 'grey-7'" :label="i + 1" style="min-width: 36px" @click="current = i" />
+              </div>
+              <q-btn class="full-width q-mt-md" color="primary" unelevated icon="send" label="ส่งข้อสอบ" @click="confirmSubmit" />
+            </q-card>
+          </div>
+
+          <!-- question -->
+          <div class="col-12 col-md-9" v-if="q">
+            <q-card flat bordered>
+              <q-card-section>
+                <div class="row items-center">
+                  <div class="text-subtitle1">ข้อ {{ current + 1 }} / {{ attempt.questions!.length }}</div>
+                  <q-space />
+                  <span class="text-caption text-grey">{{ q.points }} คะแนน</span>
+                </div>
+                <div class="q-mt-sm text-body1" style="white-space: pre-wrap">{{ q.prompt }}</div>
+              </q-card-section>
+              <q-card-section>
+                <template v-if="q.type === 'MULTIPLE_CHOICE' || q.type === 'TRUE_FALSE'">
+                  <q-option-group :model-value="answer(q.id).optionId" :options="q.options.map((o) => ({ label: o.text, value: o.id }))" type="radio" @update:model-value="setAnswer(q.id, { optionId: $event })" />
+                </template>
+                <template v-else-if="q.type === 'FILL_BLANK'">
+                  <q-input :model-value="answer(q.id).text ?? ''" outlined label="คำตอบ" debounce="600" @update:model-value="setAnswer(q.id, { text: String($event ?? '') })" />
+                </template>
+                <template v-else-if="q.type === 'ESSAY'">
+                  <q-input :model-value="answer(q.id).text ?? ''" type="textarea" outlined autogrow label="คำตอบ" debounce="800" input-style="min-height: 160px" @update:model-value="setAnswer(q.id, { text: String($event ?? '') })" />
+                </template>
+                <template v-else-if="q.type === 'CODE' && q.codeProblem">
+                  <ExamCodeQuestion :problem="q.codeProblem" :points="q.points" :answer="answer(q.id)" @submitted="onCodeSubmitted(q.id, $event)" />
+                </template>
+              </q-card-section>
+              <q-card-actions align="between">
+                <q-btn flat icon="chevron_left" label="ข้อก่อนหน้า" :disable="current === 0" @click="current--" />
+                <q-btn flat icon-right="chevron_right" label="ข้อถัดไป" :disable="current === attempt.questions!.length - 1" @click="current++" />
+              </q-card-actions>
+            </q-card>
+          </div>
+        </div>
+      </q-page>
+    </q-page-container>
+
+    <!-- overlay ล็อก -->
+    <div v-if="locked" class="exam-overlay">
+      <div style="max-width: 520px">
+        <q-icon name="lock" size="72px" color="red-4" />
+        <div class="text-h5 q-mt-md">การสอบถูกล็อก</div>
+        <div class="q-mt-sm">ระบบตรวจพบว่าคุณออกจากหน้าสอบ กรุณารออาจารย์ตัดสินใจ (ให้สอบต่อ / สอบใหม่ / ปิดการสอบ)</div>
+        <div class="text-caption q-mt-md text-grey-5">ห้ามปิดหน้านี้ · heartbeat ยังทำงานอยู่</div>
+        <q-spinner-dots color="white" size="40px" class="q-mt-md" />
+      </div>
+    </div>
+  </q-layout>
 </template>
 
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { useRouter } from 'vue-router';
+import { useQuasar } from 'quasar';
+import { examsApi } from 'src/api';
+import { fmtDuration } from 'src/composables/useFormat';
+import { useExamGuard } from 'src/composables/useExamGuard';
+import type { AttemptQuestion, ExamAnswer, ExamAttempt } from 'src/types';
+import ExamCodeQuestion from 'components/ExamCodeQuestion.vue';
+
+const props = defineProps<{ id: string }>();
+const router = useRouter();
+const $q = useQuasar();
+const attempt = ref<ExamAttempt | null>(null);
+const current = ref(0);
+const locked = ref(false);
+const remaining = ref<number | null>(null);
+const saveState = ref<'saved' | 'saving' | 'error'>('saved');
+const answers = ref<Record<string, Partial<ExamAnswer>>>({});
+let tick: ReturnType<typeof setInterval> | undefined;
+let guard: ReturnType<typeof useExamGuard> | null = null;
+
+const q = computed<AttemptQuestion | undefined>(() => attempt.value?.questions?.[current.value]);
+const answer = (qid: string) => answers.value[qid] ?? { optionId: null, text: null };
+const isAnswered = (qid: string) => {
+  const a = answers.value[qid];
+  return !!(a && (a.optionId || (a.text && a.text.trim()) || a.codeSubmissionId));
+};
+const answeredCount = computed(() => (attempt.value?.questions ?? []).filter((x) => isAnswered(x.id!)).length);
+
+async function setAnswer(qid: string, patch: { optionId?: string | null; text?: string | null }) {
+  answers.value[qid] = { ...answers.value[qid], questionId: qid, ...patch };
+  saveState.value = 'saving';
+  try {
+    await examsApi.answer(props.id, qid, patch);
+    saveState.value = 'saved';
+  } catch {
+    saveState.value = 'error';
+  }
+}
+function onCodeSubmitted(qid: string, codeSubmissionId: string) {
+  answers.value[qid] = { ...answers.value[qid], questionId: qid, codeSubmissionId };
+}
+
+function goResult() {
+  guard?.stop();
+  void router.replace({ name: 's-attempt-result', params: { id: props.id } });
+}
+function confirmSubmit() {
+  const left = (attempt.value?.questions?.length ?? 0) - answeredCount.value;
+  $q.dialog({ title: 'ส่งข้อสอบ', message: left > 0 ? `ยังไม่ได้ตอบ ${left} ข้อ ต้องการส่งเลยหรือไม่?` : 'ยืนยันส่งข้อสอบ?', cancel: true, persistent: true }).onOk(async () => {
+    try {
+      await examsApi.submit(props.id);
+      goResult();
+    } catch {
+      /* interceptor */
+    }
+  });
+}
+
+onMounted(async () => {
+  const a = await examsApi.attempt(props.id);
+  if (!['IN_PROGRESS', 'LOCKED'].includes(a.status)) return goResult();
+  attempt.value = a;
+  locked.value = a.status === 'LOCKED';
+  for (const ans of a.answers ?? []) answers.value[ans.questionId] = ans;
+  if (a.remainingSec != null) {
+    remaining.value = a.remainingSec;
+    tick = setInterval(() => {
+      if (remaining.value != null && remaining.value > 0) remaining.value--;
+      if (remaining.value === 0) {
+        clearInterval(tick);
+        $q.notify({ type: 'warning', message: 'หมดเวลา ระบบส่งข้อสอบอัตโนมัติ' });
+        setTimeout(goResult, 1500);
+      }
+    }, 1000);
+  }
+  guard = useExamGuard({
+    attemptId: props.id,
+    enabled: a.exam!.antiCheat,
+    heartbeatSec: a.exam!.heartbeatSec,
+    onLocked: () => {
+      locked.value = true;
+    },
+    onDecision: (p) => {
+      if (p.decision === 'RESUME') {
+        locked.value = false;
+        $q.notify({ type: 'positive', message: `อาจารย์ให้สอบต่อ${p.note ? `: ${p.note}` : ''}` });
+      } else if (p.decision === 'RESTART' && p.newAttemptId) {
+        $q.notify({ type: 'warning', message: 'อาจารย์ให้เริ่มสอบใหม่ทั้งหมด' });
+        guard?.stop();
+        void router.replace({ name: 's-attempt', params: { id: p.newAttemptId } }).then(() => window.location.reload());
+      } else if (p.decision === 'CLOSE') {
+        $q.notify({ type: 'negative', message: 'อาจารย์ปิดการสอบของคุณ' });
+        goResult();
+      }
+    },
+    onFinished: () => goResult(),
+  });
+});
+onBeforeUnmount(() => {
+  if (tick) clearInterval(tick);
+});
+</script>
