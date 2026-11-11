@@ -12,52 +12,73 @@
       :key="i"
       class="question-item-card shadow-1 overflow-hidden"
     >
-      <!-- Question Card Header -->
-      <div class="bg-grey-1 q-pa-sm q-px-md row items-center justify-between border-bottom">
-        <div class="row items-center q-gutter-x-sm">
-          <div class="row items-center no-wrap">
-            <q-btn flat dense round size="sm" icon="arrow_upward" :disable="i === 0" @click="move(i, -1)">
-              <q-tooltip>เลื่อนขึ้น</q-tooltip>
-            </q-btn>
-            <q-btn flat dense round size="sm" icon="arrow_downward" :disable="i === modelValue.length - 1" @click="move(i, 1)">
-              <q-tooltip>เลื่อนลง</q-tooltip>
-            </q-btn>
-          </div>
-          <span class="question-num-badge">ข้อ {{ i + 1 }}</span>
-          <q-select
-            :model-value="q.type"
-            :options="typeOptions"
-            emit-value
-            map-options
-            dense
-            outlined
-            style="min-width: 160px"
-            :disable="locked"
-            @update:model-value="setType(i, $event)"
-          />
-        </div>
+      <!-- Question Card Header (Fully Responsive on Mobile & Desktop) -->
+      <div class="question-header-bar q-pa-sm q-px-md border-bottom bg-grey-1">
+        <div class="row items-center justify-between q-col-gutter-xs">
+          <!-- Top / Left Bar: Arrows, Question Badge & Mobile Actions -->
+          <div class="col-12 col-sm-auto row items-center justify-between q-gutter-x-sm">
+            <div class="row items-center q-gutter-x-xs no-wrap">
+              <q-btn flat dense round size="sm" icon="arrow_upward" :disable="i === 0" @click="move(i, -1)">
+                <q-tooltip>เลื่อนขึ้น</q-tooltip>
+              </q-btn>
+              <q-btn flat dense round size="sm" icon="arrow_downward" :disable="i === modelValue.length - 1" @click="move(i, 1)">
+                <q-tooltip>เลื่อนลง</q-tooltip>
+              </q-btn>
+              <span class="question-num-badge">ข้อ {{ i + 1 }}</span>
+            </div>
 
-        <div class="row items-center q-gutter-x-sm">
-          <div class="row items-center">
-            <span class="text-caption text-grey-7 q-mr-xs">คะแนน:</span>
-            <q-input
-              :model-value="q.points"
-              type="number"
+            <!-- Mobile actions (copy, delete) on top right -->
+            <div class="row items-center q-gutter-x-xs lt-sm no-wrap">
+              <q-btn flat dense round size="sm" icon="content_copy" color="grey-7" :disable="locked" @click="duplicate(i)">
+                <q-tooltip>คัดลอกข้อนี้</q-tooltip>
+              </q-btn>
+              <q-btn flat dense round size="sm" icon="delete" color="negative" :disable="locked" @click="remove(i)">
+                <q-tooltip>ลบข้อนี้</q-tooltip>
+              </q-btn>
+            </div>
+          </div>
+
+          <!-- Type Select, Points & Desktop Actions -->
+          <div class="col-12 col-sm row items-center q-gutter-x-sm q-mt-xs q-mt-sm-none">
+            <q-select
+              :model-value="q.type"
+              :options="typeOptions"
+              emit-value
+              map-options
               dense
               outlined
-              style="width: 85px"
-              step="0.5"
-              min="0.5"
+              class="col bg-white"
+              style="min-width: 140px"
               :disable="locked"
-              @update:model-value="set(i, 'points', Number($event))"
+              @update:model-value="setType(i, $event)"
             />
+
+            <div class="row items-center no-wrap col-auto">
+              <q-input
+                :model-value="q.points"
+                type="number"
+                dense
+                outlined
+                class="bg-white"
+                style="width: 110px"
+                step="0.5"
+                min="0.5"
+                suffix="คะแนน"
+                :disable="locked"
+                @update:model-value="set(i, 'points', Number($event))"
+              />
+            </div>
+
+            <!-- Desktop actions (copy, delete) -->
+            <div class="row items-center q-gutter-x-xs gt-xs col-auto">
+              <q-btn flat dense round size="sm" icon="content_copy" color="grey-7" :disable="locked" @click="duplicate(i)">
+                <q-tooltip>คัดลอกข้อนี้</q-tooltip>
+              </q-btn>
+              <q-btn flat dense round size="sm" icon="delete" color="negative" :disable="locked" @click="remove(i)">
+                <q-tooltip>ลบข้อนี้</q-tooltip>
+              </q-btn>
+            </div>
           </div>
-          <q-btn flat dense round size="sm" icon="content_copy" color="grey-7" :disable="locked" @click="duplicate(i)">
-            <q-tooltip>คัดลอกข้อนี้</q-tooltip>
-          </q-btn>
-          <q-btn flat dense round size="sm" icon="delete" color="negative" :disable="locked" @click="remove(i)">
-            <q-tooltip>ลบข้อนี้</q-tooltip>
-          </q-btn>
         </div>
       </div>
 
@@ -85,7 +106,7 @@
               <q-icon name="radio_button_checked" size="16px" color="primary" class="q-mr-xs" />
               ตัวเลือกคำตอบ (เลือกข้อที่ถูกต้องเป็นเฉลย)
             </div>
-            <div class="q-gutter-y-xs">
+            <div class="q-gutter-y-sm">
               <div v-for="(o, j) in q.options" :key="j" class="row items-center q-gutter-x-sm">
                 <q-radio
                   :model-value="correctIndex(q)"
