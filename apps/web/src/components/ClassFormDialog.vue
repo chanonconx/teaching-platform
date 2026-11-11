@@ -1,6 +1,6 @@
 <template>
   <q-dialog :model-value="modelValue" persistent @update:model-value="$emit('update:modelValue', $event)">
-    <q-card style="min-width: 440px; max-width: 500px" class="overflow-hidden">
+    <q-card style="width: 100%; max-width: 480px" class="overflow-hidden">
       <!-- Dialog Header -->
       <div class="bg-gradient-primary text-white q-pa-md row items-center">
         <q-icon :name="edit ? 'edit_note' : 'add_circle'" size="24px" class="q-mr-sm" />

@@ -34,7 +34,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-// Mobile responsive typography scaling
+// Mobile responsive typography & layout scaling
 @media (max-width: 600px) {
   .text-h3 {
     font-size: 1.75rem !important;
@@ -51,6 +51,43 @@ body {
   .text-h6 {
     font-size: 1.1rem !important;
     line-height: 1.45rem !important;
+  }
+
+  .full-width-xs {
+    width: 100% !important;
+  }
+
+  // Clean, consistent card section margins on mobile
+  .q-card__section,
+  .q-card-section {
+    padding: 14px 16px !important;
+  }
+
+  .q-card__actions,
+  .q-card-actions {
+    padding: 12px 14px !important;
+  }
+
+  // Balanced vertical spacing on mobile
+  .q-gutter-y-lg {
+    row-gap: 16px !important;
+  }
+
+  .q-gutter-y-md {
+    row-gap: 12px !important;
+  }
+
+  .q-mb-lg {
+    margin-bottom: 16px !important;
+  }
+
+  .q-mb-xl {
+    margin-bottom: 20px !important;
+  }
+
+  // Touch-friendly buttons
+  .q-btn:not(.q-btn--round):not(.q-btn--dense) {
+    min-height: 40px;
   }
 }
 

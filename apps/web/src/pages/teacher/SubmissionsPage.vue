@@ -276,7 +276,7 @@
                     unelevated
                     icon="check"
                     label="บันทึกคะแนน"
-                    class="text-weight-bold q-px-lg shadow-1"
+                    class="text-weight-bold q-px-lg shadow-1 col-12 col-sm-auto"
                     :loading="saving"
                     @click="doGrade"
                   />
@@ -285,7 +285,7 @@
                     color="purple-8"
                     icon="undo"
                     label="ส่งคืนให้แก้ไข"
-                    class="text-weight-bold q-px-md"
+                    class="text-weight-bold q-px-md col-12 col-sm-auto"
                     :loading="saving"
                     @click="doReturn"
                   />

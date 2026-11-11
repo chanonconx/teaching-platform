@@ -41,9 +41,10 @@
                   text-color="grey-8"
                   :disable="isEdit"
                   class="type-toggle"
+                  :stack="$q.screen.lt.sm"
                   :options="[
-                    { label: 'งานทั่วไป (แนบไฟล์ / เขียนข้อความ)', value: 'FILE', icon: 'description' },
-                    { label: 'โจทย์เขียนโปรแกรม (Judge0 Code Runner)', value: 'CODE', icon: 'code' },
+                    { label: 'งานทั่วไป (แนบไฟล์ / ข้อความ)', value: 'FILE', icon: 'description' },
+                    { label: 'เขียนโปรแกรม (Judge0)', value: 'CODE', icon: 'code' },
                   ]"
                 />
               </div>
@@ -177,10 +178,12 @@
 
           <q-separator />
 
-          <!-- Card Actions -->
-          <q-card-actions align="between" class="q-pa-md bg-grey-1">
-            <q-btn flat no-caps color="grey-8" label="ย้อนกลับ" icon="arrow_back" @click="$router.back()" />
-            <div class="row q-gutter-x-sm">
+          <!-- Card Actions (Responsive on mobile) -->
+          <q-card-actions class="q-pa-md bg-grey-1 row items-center justify-between q-col-gutter-sm">
+            <div class="col-12 col-sm-auto">
+              <q-btn flat no-caps color="grey-8" label="ย้อนกลับ" icon="arrow_back" @click="$router.back()" class="full-width-xs" />
+            </div>
+            <div class="col-12 col-sm-auto row items-center justify-end q-gutter-x-sm">
               <q-btn flat label="ยกเลิก" color="grey-7" @click="$router.back()" />
               <q-btn
                 type="submit"

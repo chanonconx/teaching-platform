@@ -145,10 +145,12 @@
           </q-card-section>
         </q-card>
 
-        <!-- Form Actions -->
-        <div class="row items-center justify-between q-mb-xl">
-          <q-btn flat no-caps color="grey-8" label="ย้อนกลับ" icon="arrow_back" @click="$router.back()" />
-          <div class="row q-gutter-x-sm">
+        <!-- Form Actions (Responsive on mobile) -->
+        <div class="row items-center justify-between q-col-gutter-sm q-mb-xl">
+          <div class="col-12 col-sm-auto">
+            <q-btn flat no-caps color="grey-8" label="ย้อนกลับ" icon="arrow_back" @click="$router.back()" class="full-width-xs" />
+          </div>
+          <div class="col-12 col-sm-auto row items-center justify-end q-gutter-x-sm">
             <q-btn flat label="ยกเลิก" color="grey-7" @click="$router.back()" />
             <q-btn
               type="submit"
