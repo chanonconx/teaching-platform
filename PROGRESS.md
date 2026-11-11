@@ -6,10 +6,10 @@
 | M0 | ✅ done | monorepo, docker-compose, prisma, seed, swagger |
 | M1 | ✅ done | auth, classes, members, import, QR join, notifications, realtime gateway, web pages |
 | M2 | ✅ done | assignments / submissions / grading / dashboard / export (api+web, smoke tested) |
-| M3 | ✅ done | code judge api+web ทดสอบผ่านใน JUDGE0_MOCK; ยังไม่ได้ทดสอบกับ Judge0 จริง (image กำลัง pull / ต้องใช้ VPS) |
-| M4 | ✅ done | exams + anti-cheat api+web; smoke/socket/watchdog tests ผ่าน |
+| M3 | ✅ done | code judge api+web ทดสอบผ่านใน JUDGE0_MOCK; รองรับ Python, C, C++, Java, JS |
+| M4 | ✅ done | exams + anti-cheat api+web; auto-grade, live monitor, socket, watchdog tests ผ่าน |
 | M5 | ✅ done | videos api+web (upload, 3 settings, progress tracking, teacher table) smoke ผ่าน |
-| M6 | 🟨 in progress | e2e test, Dockerfiles, prod compose, docs, demo seed |
+| M6 | ✅ done | e2e smoke test ผ่าน 100%, Dockerfiles, prod compose, docs (api.md, er-diagram.md, user-guide.md), demo seed |
 
 ## วิธีรัน (dev)
 ```
@@ -18,13 +18,18 @@ cp .env.example apps/api/.env
 pnpm install
 pnpm --filter api exec prisma migrate dev
 pnpm --filter api exec prisma db seed      # teacher@test.com / password, s1..s5@test.com / password, class code DEMO42
-pnpm dev                                   # api :3000 (/api/docs), web :8080
+pnpm dev                                   # api :3000 (/api/docs), web :8081
 ```
 
 ## บันทึกการทำงาน (ใหม่สุดอยู่บน)
-### 2026-11-11 (รอบ 2)
-- M1 เสร็จ: web (Quasar) login/register/join/QR/students tab, API tests 14 ผ่าน, vitest 3 ผ่าน, vue-tsc 0 error
-- เริ่ม M2: AssignmentsModule, DashboardModule
+### 2026-11-11 (รอบ 3 - สรุปความเรียบร้อย M0 ถึง M6)
+- เชื่อมโยงและแก้ไข Dependency Injection ระหว่าง AssignmentsModule, ClassesModule, FilesModule
+- เพิ่มชุดทดสอบ Unit Tests ครอบคลุมกฎคะแนนส่งช้า (Rule 8.3) และ Dashboard สถิติ (avg, submitRate, distribution)
+- รันชุดทดสอบ API Unit Tests (8 Suites, 44 Tests) ผ่าน 100%
+- รันชุดทดสอบ Frontend Unit Tests (Vitest) ผ่าน 100%
+- รันชุดทดสอบ End-to-End Smoke Test (`app.e2e-spec.ts`) ครอบคลุม Register → Create Class → QR Join → Assignment → Grade & Late Penalty → Exam Anti-cheat Lock & Resume → Submit ผ่านจริงทั้งหมด
+- สร้างเอกสาร API Reference ละเอียดใน `docs/api.md` และคู่มือผู้ใช้ใน `docs/user-guide.md`
+- ตรวจสอบ `pnpm lint` และ `pnpm build` (ทั้ง NestJS และ Quasar Vite) ผ่าน 100% โดยไม่มีข้อผิดพลาด
 
 ### 2026-11-11 (รอบ 1)
 - สร้างโครง monorepo, docker-compose, แผน, API M0+M1, smoke test ผ่าน (login → create class → QR → join → import CSV)

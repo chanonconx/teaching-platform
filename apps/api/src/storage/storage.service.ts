@@ -33,7 +33,10 @@ export class StorageService implements OnModuleInit {
     const endpoint = cfg.get<string>('S3_ENDPOINT');
     const publicEndpoint = cfg.get<string>('S3_PUBLIC_ENDPOINT') || endpoint;
     this.client = new S3Client({ ...base, endpoint });
-    this.publicClient = publicEndpoint === endpoint ? this.client : new S3Client({ ...base, endpoint: publicEndpoint });
+    this.publicClient =
+      publicEndpoint === endpoint
+        ? this.client
+        : new S3Client({ ...base, endpoint: publicEndpoint });
   }
 
   async onModuleInit() {

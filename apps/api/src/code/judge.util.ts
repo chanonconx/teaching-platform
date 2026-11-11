@@ -13,7 +13,10 @@ export const JUDGE0_LANGUAGE_IDS: Record<CodeLanguage, number> = {
  * ทำให้ผลลัพธ์เทียบกันได้: แยกบรรทัด (รองรับ CRLF), trimEnd ทุกบรรทัด, ตัดบรรทัดว่างท้ายสุด
  */
 export function normalizeOutput(s: string | null | undefined): string {
-  const lines = (s ?? '').replace(/\r\n?/g, '\n').split('\n').map((l) => l.replace(/[ \t]+$/g, ''));
+  const lines = (s ?? '')
+    .replace(/\r\n?/g, '\n')
+    .split('\n')
+    .map((l) => l.replace(/[ \t]+$/g, ''));
   while (lines.length && lines[lines.length - 1] === '') lines.pop();
   return lines.join('\n');
 }
@@ -57,9 +60,11 @@ export function overallStatus(results: { status: JudgeStatus }[]): JudgeStatus {
 }
 
 export const DEFAULT_TEMPLATES: Record<CodeLanguage, string> = {
-  PYTHON: 'import sys\n\ndef main():\n    data = sys.stdin.read().split()\n    # TODO\n    print()\n\nif __name__ == "__main__":\n    main()\n',
+  PYTHON:
+    'import sys\n\ndef main():\n    data = sys.stdin.read().split()\n    # TODO\n    print()\n\nif __name__ == "__main__":\n    main()\n',
   C: '#include <stdio.h>\n\nint main(void) {\n    // TODO\n    return 0;\n}\n',
   CPP: '#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    // TODO\n    return 0;\n}\n',
   JAVA: 'import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        // TODO\n    }\n}\n',
-  JAVASCRIPT: 'const lines = require("fs").readFileSync(0, "utf8").trim().split("\\n");\n// TODO\nconsole.log();\n',
+  JAVASCRIPT:
+    'const lines = require("fs").readFileSync(0, "utf8").trim().split("\\n");\n// TODO\nconsole.log();\n',
 };

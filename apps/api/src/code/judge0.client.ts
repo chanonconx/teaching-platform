@@ -24,7 +24,8 @@ export interface Judge0Result {
 }
 
 const b64 = (s: string) => Buffer.from(s, 'utf8').toString('base64');
-const unb64 = (s: string | null | undefined) => (s ? Buffer.from(s, 'base64').toString('utf8') : null);
+const unb64 = (s: string | null | undefined) =>
+  s ? Buffer.from(s, 'base64').toString('utf8') : null;
 
 @Injectable()
 export class Judge0Client {
@@ -56,7 +57,11 @@ export class Judge0Client {
   }
 
   /** poll จนทุกชุดเสร็จ (status.id > 2) หรือ timeout */
-  async waitForBatch(tokens: string[], subs: Judge0SubmissionInput[], timeoutMs = 60_000): Promise<Judge0Result[]> {
+  async waitForBatch(
+    tokens: string[],
+    subs: Judge0SubmissionInput[],
+    timeoutMs = 60_000,
+  ): Promise<Judge0Result[]> {
     if (this.mock) {
       await new Promise((r) => setTimeout(r, 800));
       return tokens.map((token, i) => ({
@@ -91,7 +96,9 @@ export class Judge0Client {
       if (rows.every((r) => r.statusId > 2)) return rows;
       if (Date.now() - started > timeoutMs) {
         this.logger.error(`judge0 timeout waiting for ${tokens.length} submissions`);
-        return rows.map((r) => (r.statusId > 2 ? r : { ...r, statusId: 13, statusDescription: 'Timeout' }));
+        return rows.map((r) =>
+          r.statusId > 2 ? r : { ...r, statusId: 13, statusDescription: 'Timeout' },
+        );
       }
       await new Promise((r) => setTimeout(r, 1000));
     }

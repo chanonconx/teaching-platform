@@ -1,5 +1,18 @@
-import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
-import { AttemptStatus, MemberStatus, QuestionType, Role, TeacherDecision, ViolationType } from '@prisma/client';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
+import {
+  AttemptStatus,
+  MemberStatus,
+  QuestionType,
+  Role,
+  TeacherDecision,
+  ViolationType,
+} from '@prisma/client';
 import { ClassesService } from '../classes/classes.service';
 import { CodeService } from '../code/code.service';
 import { JwtUser } from '../common/decorators/current-user.decorator';
@@ -8,7 +21,14 @@ import { seededShuffle, shuffle } from '../common/utils/shuffle';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { RealtimeGateway } from '../realtime/realtime.gateway';
-import { AnswerDto, CreateExamDto, DecisionDto, GradeAnswerDto, SetQuestionsDto, UpdateExamDto } from './dto/exams.dto';
+import {
+  AnswerDto,
+  CreateExamDto,
+  DecisionDto,
+  GradeAnswerDto,
+  SetQuestionsDto,
+  UpdateExamDto,
+} from './dto/exams.dto';
 import { gradeAll } from './grading.util';
 
 const studentSelect = { id: true, firstName: true, lastName: true, studentId: true, email: true };
@@ -59,7 +79,12 @@ export class ExamsService {
     await this.classes.assertOwner(classId, user);
     const { openAt, closeAt, ...rest } = dto;
     return this.prisma.exam.create({
-      data: { classId, ...rest, openAt: this.toDate(openAt) ?? null, closeAt: this.toDate(closeAt) ?? null },
+      data: {
+        classId,
+        ...rest,
+        openAt: this.toDate(openAt) ?? null,
+        closeAt: this.toDate(closeAt) ?? null,
+      },
     });
   }
 
@@ -69,9 +94,15 @@ export class ExamsService {
       const rows = await this.prisma.exam.findMany({
         where: { classId },
         orderBy: { createdAt: 'desc' },
-        include: { _count: { select: { questions: true, attempts: true } }, questions: { select: { points: true } } },
+        include: {
+          _count: { select: { questions: true, attempts: true } },
+          questions: { select: { points: true } },
+        },
       });
-      return rows.map(({ questions, ...e }) => ({ ...e, totalPoints: this.totalPoints(questions) }));
+      return rows.map(({ questions, ...e }) => ({
+        ...e,
+        totalPoints: this.totalPoints(questions),
+      }));
     }
     const rows = await this.prisma.exam.findMany({
       where: { classId, published: true },
@@ -95,7 +126,12 @@ export class ExamsService {
     const questions = await this.fullQuestions(id);
     if (isOwner) {
       const attemptsCount = await this.prisma.examAttempt.count({ where: { examId: id } });
-      return { ...e, questions, totalPoints: this.totalPoints(questions), _count: { questions: questions.length, attempts: attemptsCount } };
+      return {
+        ...e,
+        questions,
+        totalPoints: this.totalPoints(questions),
+        _count: { questions: questions.length, attempts: attemptsCount },
+      };
     }
     if (!e.published) throw new NotFoundException('ไม่พบข้อสอบ');
     const myAttempt = await this.prisma.examAttempt.findFirst({
@@ -136,14 +172,23 @@ export class ExamsService {
     if (attempts > 0) throw new BadRequestException('มีนิสิตเริ่มสอบแล้ว ไม่สามารถแก้ไขคำถามได้');
 
     for (const q of dto.questions) {
-      if ((q.type === QuestionType.MULTIPLE_CHOICE || q.type === QuestionType.TRUE_FALSE) && !(q.options ?? []).some((o) => o.isCorrect)) {
-        throw new BadRequestException(`ข้อ "${q.prompt.slice(0, 30)}" ต้องมีเฉลยอย่างน้อย 1 ตัวเลือก`);
+      if (
+        (q.type === QuestionType.MULTIPLE_CHOICE || q.type === QuestionType.TRUE_FALSE) &&
+        !(q.options ?? []).some((o) => o.isCorrect)
+      ) {
+        throw new BadRequestException(
+          `ข้อ "${q.prompt.slice(0, 30)}" ต้องมีเฉลยอย่างน้อย 1 ตัวเลือก`,
+        );
       }
       if (q.type === QuestionType.FILL_BLANK && !(q.acceptedAnswers ?? []).some((a) => a.trim())) {
-        throw new BadRequestException(`ข้อ "${q.prompt.slice(0, 30)}" ต้องมีคำตอบที่ยอมรับอย่างน้อย 1 ค่า`);
+        throw new BadRequestException(
+          `ข้อ "${q.prompt.slice(0, 30)}" ต้องมีคำตอบที่ยอมรับอย่างน้อย 1 ค่า`,
+        );
       }
       if (q.type === QuestionType.CODE && !q.codeProblem) {
-        throw new BadRequestException(`ข้อ "${q.prompt.slice(0, 30)}" ต้องมีโจทย์โค้ดและ test case`);
+        throw new BadRequestException(
+          `ข้อ "${q.prompt.slice(0, 30)}" ต้องมีโจทย์โค้ดและ test case`,
+        );
       }
     }
 
@@ -159,9 +204,20 @@ export class ExamsService {
           points: q.points ?? 1,
           acceptedAnswers: (q.acceptedAnswers ?? []).filter((a) => a.trim()),
           options:
-            q.type === QuestionType.TRUE_FALSE && !(q.options?.length)
-              ? { create: [{ text: 'ถูก', isCorrect: true, order: 0 }, { text: 'ผิด', isCorrect: false, order: 1 }] }
-              : { create: (q.options ?? []).map((o, j) => ({ text: o.text, isCorrect: o.isCorrect ?? false, order: o.order ?? j })) },
+            q.type === QuestionType.TRUE_FALSE && !q.options?.length
+              ? {
+                  create: [
+                    { text: 'ถูก', isCorrect: true, order: 0 },
+                    { text: 'ผิด', isCorrect: false, order: 1 },
+                  ],
+                }
+              : {
+                  create: (q.options ?? []).map((o, j) => ({
+                    text: o.text,
+                    isCorrect: o.isCorrect ?? false,
+                    order: o.order ?? j,
+                  })),
+                },
         },
       });
       if (q.type === QuestionType.CODE && q.codeProblem) {
@@ -172,13 +228,22 @@ export class ExamsService {
   }
 
   // ---------- attempts (student) ----------
-  private isOpen(e: { published: boolean; openAt: Date | null; closeAt: Date | null }, now = new Date()) {
+  private isOpen(
+    e: { published: boolean; openAt: Date | null; closeAt: Date | null },
+    now = new Date(),
+  ) {
     return e.published && (!e.openAt || now >= e.openAt) && (!e.closeAt || now < e.closeAt);
   }
 
-  private computeDeadline(e: { durationMin: number | null; closeAt: Date | null }, startedAt: Date) {
-    const byDuration = e.durationMin ? new Date(startedAt.getTime() + e.durationMin * 60_000) : null;
-    if (byDuration && e.closeAt) return new Date(Math.min(byDuration.getTime(), e.closeAt.getTime()));
+  private computeDeadline(
+    e: { durationMin: number | null; closeAt: Date | null },
+    startedAt: Date,
+  ) {
+    const byDuration = e.durationMin
+      ? new Date(startedAt.getTime() + e.durationMin * 60_000)
+      : null;
+    if (byDuration && e.closeAt)
+      return new Date(Math.min(byDuration.getTime(), e.closeAt.getTime()));
     return byDuration ?? e.closeAt;
   }
 
@@ -198,8 +263,16 @@ export class ExamsService {
     return this.createAttempt(e, user.id, 1);
   }
 
-  private async createAttempt(e: { id: string; shuffleQuestions: boolean; durationMin: number | null; closeAt: Date | null }, studentId: string, attemptNo: number) {
-    const qs = await this.prisma.examQuestion.findMany({ where: { examId: e.id }, orderBy: { order: 'asc' }, select: { id: true } });
+  private async createAttempt(
+    e: { id: string; shuffleQuestions: boolean; durationMin: number | null; closeAt: Date | null },
+    studentId: string,
+    attemptNo: number,
+  ) {
+    const qs = await this.prisma.examQuestion.findMany({
+      where: { examId: e.id },
+      orderBy: { order: 'asc' },
+      select: { id: true },
+    });
     const ids = qs.map((q) => q.id);
     const startedAt = new Date();
     return this.prisma.examAttempt.create({
@@ -219,7 +292,12 @@ export class ExamsService {
   private async getAttemptOrThrow(id: string) {
     const a = await this.prisma.examAttempt.findUnique({
       where: { id },
-      include: { exam: true, answers: true, violations: { orderBy: { occurredAt: 'asc' } }, student: { select: studentSelect } },
+      include: {
+        exam: true,
+        answers: true,
+        violations: { orderBy: { occurredAt: 'asc' } },
+        student: { select: studentSelect },
+      },
     });
     if (!a) throw new NotFoundException('ไม่พบการสอบ');
     return a;
@@ -228,7 +306,11 @@ export class ExamsService {
   /** ตรวจสิทธิ์: นิสิตเจ้าของ attempt หรืออาจารย์เจ้าของชั้น */
   private async assertAttemptAccess(attemptId: string, user: JwtUser) {
     const a = await this.getAttemptOrThrow(attemptId);
-    const isOwner = (await this.prisma.class.findFirst({ where: { id: a.exam.classId, ownerId: user.id }, select: { id: true } })) != null;
+    const isOwner =
+      (await this.prisma.class.findFirst({
+        where: { id: a.exam.classId, ownerId: user.id },
+        select: { id: true },
+      })) != null;
     if (!isOwner && a.studentId !== user.id) throw new ForbiddenException();
     return { attempt: a, isOwner };
   }
@@ -242,10 +324,20 @@ export class ExamsService {
     const reveal = isOwner || (finished && a.exam.showResult);
 
     const qs = ordered.map((q) => {
-      let options = q.options.map((o) => ({ id: o.id, text: o.text, order: o.order, ...(reveal ? { isCorrect: o.isCorrect } : {}) }));
+      let options = q.options.map((o) => ({
+        id: o.id,
+        text: o.text,
+        order: o.order,
+        ...(reveal ? { isCorrect: o.isCorrect } : {}),
+      }));
       if (a.exam.shuffleOptions && !isOwner) options = seededShuffle(options, `${a.id}:${q.id}`);
       const codeProblem = q.codeProblem
-        ? { ...q.codeProblem, testCases: isOwner ? q.codeProblem.testCases : q.codeProblem.testCases.filter((t) => t.isSample) }
+        ? {
+            ...q.codeProblem,
+            testCases: isOwner
+              ? q.codeProblem.testCases
+              : q.codeProblem.testCases.filter((t) => t.isSample),
+          }
         : null;
       return {
         id: q.id,
@@ -260,9 +352,19 @@ export class ExamsService {
     });
 
     const answers = a.answers.map((ans) =>
-      reveal ? ans : { questionId: ans.questionId, optionId: ans.optionId, text: ans.text, codeSubmissionId: ans.codeSubmissionId },
+      reveal
+        ? ans
+        : {
+            questionId: ans.questionId,
+            optionId: ans.optionId,
+            text: ans.text,
+            codeSubmissionId: ans.codeSubmissionId,
+          },
     );
-    const remainingSec = a.deadlineAt && ACTIVE_STATUSES.includes(a.status) ? Math.max(0, Math.floor((a.deadlineAt.getTime() - Date.now()) / 1000)) : null;
+    const remainingSec =
+      a.deadlineAt && ACTIVE_STATUSES.includes(a.status)
+        ? Math.max(0, Math.floor((a.deadlineAt.getTime() - Date.now()) / 1000))
+        : null;
 
     return {
       ...a,
@@ -279,7 +381,8 @@ export class ExamsService {
   async saveAnswer(attemptId: string, questionId: string, user: JwtUser, dto: AnswerDto) {
     const a = await this.getAttemptOrThrow(attemptId);
     if (a.studentId !== user.id) throw new ForbiddenException();
-    if (a.status === AttemptStatus.LOCKED) throw new ForbiddenException('การสอบถูกล็อก รออาจารย์ตัดสินใจ');
+    if (a.status === AttemptStatus.LOCKED)
+      throw new ForbiddenException('การสอบถูกล็อก รออาจารย์ตัดสินใจ');
     if (a.status !== AttemptStatus.IN_PROGRESS) throw new ForbiddenException('การสอบสิ้นสุดแล้ว');
     if (a.deadlineAt && new Date() > a.deadlineAt) {
       await this.submit(attemptId, user, true);
@@ -287,7 +390,8 @@ export class ExamsService {
     }
     if (!a.questionOrder.includes(questionId)) throw new BadRequestException('ไม่พบข้อนี้ในการสอบ');
     const q = await this.prisma.examQuestion.findUnique({ where: { id: questionId } });
-    if (q?.type === QuestionType.CODE) throw new BadRequestException('ข้อเขียนโปรแกรมต้องส่งผ่าน endpoint ของโค้ด');
+    if (q?.type === QuestionType.CODE)
+      throw new BadRequestException('ข้อเขียนโปรแกรมต้องส่งผ่าน endpoint ของโค้ด');
     return this.prisma.examAnswer.upsert({
       where: { attemptId_questionId: { attemptId, questionId } },
       create: { attemptId, questionId, optionId: dto.optionId ?? null, text: dto.text ?? null },
@@ -298,7 +402,8 @@ export class ExamsService {
   async submit(attemptId: string, user: JwtUser | null, auto = false) {
     const a = await this.getAttemptOrThrow(attemptId);
     if (user && a.studentId !== user.id) throw new ForbiddenException();
-    if (!auto && a.status === AttemptStatus.LOCKED) throw new ForbiddenException('การสอบถูกล็อก รออาจารย์ตัดสินใจ');
+    if (!auto && a.status === AttemptStatus.LOCKED)
+      throw new ForbiddenException('การสอบถูกล็อก รออาจารย์ตัดสินใจ');
     if (!ACTIVE_STATUSES.includes(a.status)) return a;
     return this.finalize(attemptId, AttemptStatus.SUBMITTED);
   }
@@ -308,8 +413,19 @@ export class ExamsService {
     const a = await this.getAttemptOrThrow(attemptId);
     const questions = await this.fullQuestions(a.examId);
     const result = gradeAll(
-      questions.map((q) => ({ id: q.id, type: q.type, points: q.points, acceptedAnswers: q.acceptedAnswers, options: q.options })),
-      a.answers.map((x) => ({ questionId: x.questionId, optionId: x.optionId, text: x.text, score: x.score })),
+      questions.map((q) => ({
+        id: q.id,
+        type: q.type,
+        points: q.points,
+        acceptedAnswers: q.acceptedAnswers,
+        options: q.options,
+      })),
+      a.answers.map((x) => ({
+        questionId: x.questionId,
+        optionId: x.optionId,
+        text: x.text,
+        score: x.score,
+      })),
     );
     await this.prisma.$transaction([
       ...result.graded.map((g) =>
@@ -322,7 +438,12 @@ export class ExamsService {
       this.prisma.examAttempt.update({
         where: { id: attemptId },
         data: {
-          status: endStatus === AttemptStatus.CLOSED ? AttemptStatus.CLOSED : result.pending ? AttemptStatus.SUBMITTED : AttemptStatus.GRADED,
+          status:
+            endStatus === AttemptStatus.CLOSED
+              ? AttemptStatus.CLOSED
+              : result.pending
+                ? AttemptStatus.SUBMITTED
+                : AttemptStatus.GRADED,
           submittedAt: new Date(),
           autoScore: result.autoScore,
           manualScore: result.manualScore,
@@ -331,18 +452,42 @@ export class ExamsService {
       }),
     ]);
     const updated = await this.getAttemptOrThrow(attemptId);
-    this.rt.emitToClassTeacher(a.exam.classId, 'teacher:exam-status', { attemptId, examId: a.examId, studentId: a.studentId, status: updated.status, totalScore: updated.totalScore });
+    this.rt.emitToClassTeacher(a.exam.classId, 'teacher:exam-status', {
+      attemptId,
+      examId: a.examId,
+      studentId: a.studentId,
+      status: updated.status,
+      totalScore: updated.totalScore,
+    });
     this.rt.emitToUser(a.studentId, 'exam:finished', { attemptId, status: updated.status });
     return updated;
   }
 
   // ---------- anti-cheat ----------
   async heartbeat(attemptId: string, userId: string) {
-    const a = await this.prisma.examAttempt.findUnique({ where: { id: attemptId }, select: { id: true, studentId: true, status: true, examId: true, exam: { select: { classId: true } } } });
+    const a = await this.prisma.examAttempt.findUnique({
+      where: { id: attemptId },
+      select: {
+        id: true,
+        studentId: true,
+        status: true,
+        examId: true,
+        exam: { select: { classId: true } },
+      },
+    });
     if (!a || a.studentId !== userId || !ACTIVE_STATUSES.includes(a.status)) return;
     const now = new Date();
-    await this.prisma.examAttempt.update({ where: { id: attemptId }, data: { lastHeartbeat: now } });
-    this.rt.emitToClassTeacher(a.exam.classId, 'teacher:exam-status', { attemptId, examId: a.examId, studentId: userId, status: a.status, lastHeartbeat: now });
+    await this.prisma.examAttempt.update({
+      where: { id: attemptId },
+      data: { lastHeartbeat: now },
+    });
+    this.rt.emitToClassTeacher(a.exam.classId, 'teacher:exam-status', {
+      attemptId,
+      examId: a.examId,
+      studentId: userId,
+      status: a.status,
+      lastHeartbeat: now,
+    });
   }
 
   /** บันทึกการออกจากหน้าสอบ → ล็อก + แจ้งอาจารย์ */
@@ -354,12 +499,16 @@ export class ExamsService {
 
     // ถ้ามี violation ที่ยังไม่กลับ (returnedAt null) และเป็นประเภทเดียวกันใน 2 วิ → ไม่บันทึกซ้ำ (debounce ฝั่ง server)
     const open = a.violations.filter((v) => !v.returnedAt).at(-1);
-    if (open && Date.now() - open.occurredAt.getTime() < 2000) return { ignored: true, violationId: open.id };
+    if (open && Date.now() - open.occurredAt.getTime() < 2000)
+      return { ignored: true, violationId: open.id };
 
     const wasLocked = a.status === AttemptStatus.LOCKED;
     const v = await this.prisma.examViolation.create({ data: { attemptId, type } });
     if (!wasLocked) {
-      await this.prisma.examAttempt.update({ where: { id: attemptId }, data: { status: AttemptStatus.LOCKED, lockedAt: new Date() } });
+      await this.prisma.examAttempt.update({
+        where: { id: attemptId },
+        data: { status: AttemptStatus.LOCKED, lockedAt: new Date() },
+      });
     }
     const count = a.violations.length + 1;
     const payload = {
@@ -377,7 +526,10 @@ export class ExamsService {
     this.rt.emitToUser(a.studentId, 'exam:locked', { attemptId, violationId: v.id, type });
     this.rt.emitToClassTeacher(a.exam.classId, 'teacher:exam-alert', payload);
     if (!wasLocked) {
-      const c = await this.prisma.class.findUnique({ where: { id: a.exam.classId }, select: { ownerId: true } });
+      const c = await this.prisma.class.findUnique({
+        where: { id: a.exam.classId },
+        select: { ownerId: true },
+      });
       if (c) {
         await this.notifications.notify(
           c.ownerId,
@@ -392,16 +544,31 @@ export class ExamsService {
   }
 
   async markReturned(attemptId: string, userId: string) {
-    const a = await this.prisma.examAttempt.findUnique({ where: { id: attemptId }, select: { studentId: true, exam: { select: { classId: true } }, examId: true, status: true } });
+    const a = await this.prisma.examAttempt.findUnique({
+      where: { id: attemptId },
+      select: { studentId: true, exam: { select: { classId: true } }, examId: true, status: true },
+    });
     if (!a || a.studentId !== userId) return;
-    const open = await this.prisma.examViolation.findFirst({ where: { attemptId, returnedAt: null }, orderBy: { occurredAt: 'desc' } });
+    const open = await this.prisma.examViolation.findFirst({
+      where: { attemptId, returnedAt: null },
+      orderBy: { occurredAt: 'desc' },
+    });
     if (!open) return;
     const now = new Date();
     await this.prisma.examViolation.update({
       where: { id: open.id },
-      data: { returnedAt: now, durationSec: Math.max(0, Math.round((now.getTime() - open.occurredAt.getTime()) / 1000)) },
+      data: {
+        returnedAt: now,
+        durationSec: Math.max(0, Math.round((now.getTime() - open.occurredAt.getTime()) / 1000)),
+      },
     });
-    this.rt.emitToClassTeacher(a.exam.classId, 'teacher:exam-status', { attemptId, examId: a.examId, studentId: userId, status: a.status, returned: true });
+    this.rt.emitToClassTeacher(a.exam.classId, 'teacher:exam-status', {
+      attemptId,
+      examId: a.examId,
+      studentId: userId,
+      status: a.status,
+      returned: true,
+    });
   }
 
   async decide(attemptId: string, user: JwtUser, dto: DecisionDto) {
@@ -413,15 +580,26 @@ export class ExamsService {
     if (latest) {
       await this.prisma.examViolation.update({
         where: { id: latest.id },
-        data: { decision: dto.decision, decidedAt: new Date(), decidedById: user.id, note: dto.note ?? null },
+        data: {
+          decision: dto.decision,
+          decidedAt: new Date(),
+          decidedById: user.id,
+          note: dto.note ?? null,
+        },
       });
     }
 
     let newAttemptId: string | undefined;
     if (dto.decision === TeacherDecision.RESUME) {
-      await this.prisma.examAttempt.update({ where: { id: attemptId }, data: { status: AttemptStatus.IN_PROGRESS, lockedAt: null, lastHeartbeat: new Date() } });
+      await this.prisma.examAttempt.update({
+        where: { id: attemptId },
+        data: { status: AttemptStatus.IN_PROGRESS, lockedAt: null, lastHeartbeat: new Date() },
+      });
     } else if (dto.decision === TeacherDecision.RESTART) {
-      await this.prisma.examAttempt.update({ where: { id: attemptId }, data: { status: AttemptStatus.CLOSED, submittedAt: new Date() } });
+      await this.prisma.examAttempt.update({
+        where: { id: attemptId },
+        data: { status: AttemptStatus.CLOSED, submittedAt: new Date() },
+      });
       const fresh = await this.createAttempt(a.exam, a.studentId, a.attemptNo + 1);
       newAttemptId = fresh.id;
     } else {
@@ -431,9 +609,25 @@ export class ExamsService {
     const payload = { attemptId, decision: dto.decision, note: dto.note ?? null, newAttemptId };
     this.rt.emitToUser(a.studentId, 'exam:decision', payload);
     const updated = await this.prisma.examAttempt.findUnique({ where: { id: attemptId } });
-    this.rt.emitToClassTeacher(a.exam.classId, 'teacher:exam-status', { attemptId, examId: a.examId, studentId: a.studentId, status: updated?.status, newAttemptId });
-    const label = { RESUME: 'ให้สอบต่อจากจุดเดิม', RESTART: 'ให้เริ่มสอบใหม่ทั้งหมด', CLOSE: 'ปิดการสอบของคุณ' }[dto.decision];
-    await this.notifications.notify(a.studentId, 'EXAM_DECISION', 'อาจารย์ตัดสินใจแล้ว', `${a.exam.title}: ${label}${dto.note ? ` — ${dto.note}` : ''}`, payload);
+    this.rt.emitToClassTeacher(a.exam.classId, 'teacher:exam-status', {
+      attemptId,
+      examId: a.examId,
+      studentId: a.studentId,
+      status: updated?.status,
+      newAttemptId,
+    });
+    const label = {
+      RESUME: 'ให้สอบต่อจากจุดเดิม',
+      RESTART: 'ให้เริ่มสอบใหม่ทั้งหมด',
+      CLOSE: 'ปิดการสอบของคุณ',
+    }[dto.decision];
+    await this.notifications.notify(
+      a.studentId,
+      'EXAM_DECISION',
+      'อาจารย์ตัดสินใจแล้ว',
+      `${a.exam.title}: ${label}${dto.note ? ` — ${dto.note}` : ''}`,
+      payload,
+    );
     return { attempt: updated, newAttemptId };
   }
 
@@ -442,8 +636,19 @@ export class ExamsService {
     const e = await this.getExamOrThrow(examId);
     await this.classes.assertOwner(e.classId, user);
     const [members, attempts, questions] = await Promise.all([
-      this.prisma.classMember.findMany({ where: { classId: e.classId, status: MemberStatus.ACTIVE }, include: { user: { select: studentSelect } }, orderBy: { user: { studentId: 'asc' } } }),
-      this.prisma.examAttempt.findMany({ where: { examId }, orderBy: { attemptNo: 'desc' }, include: { _count: { select: { violations: true } }, violations: { where: { returnedAt: null }, select: { id: true } } } }),
+      this.prisma.classMember.findMany({
+        where: { classId: e.classId, status: MemberStatus.ACTIVE },
+        include: { user: { select: studentSelect } },
+        orderBy: { user: { studentId: 'asc' } },
+      }),
+      this.prisma.examAttempt.findMany({
+        where: { examId },
+        orderBy: { attemptNo: 'desc' },
+        include: {
+          _count: { select: { violations: true } },
+          violations: { where: { returnedAt: null }, select: { id: true } },
+        },
+      }),
       this.prisma.examQuestion.findMany({ where: { examId }, select: { points: true } }),
     ]);
     const byStudent = new Map<string, typeof attempts>();
@@ -459,7 +664,11 @@ export class ExamsService {
         return {
           student: m.user,
           attempt: latest
-            ? { ...latest, violationCount: list.reduce((s, x) => s + x._count.violations, 0), awayNow: latest.violations.length > 0 }
+            ? {
+                ...latest,
+                violationCount: list.reduce((s, x) => s + x._count.violations, 0),
+                awayNow: latest.violations.length > 0,
+              }
             : null,
           attemptCount: list.length,
         };
@@ -481,7 +690,13 @@ export class ExamsService {
     if (dto.score > q.points) throw new BadRequestException(`คะแนนเต็ม ${q.points}`);
     await this.prisma.examAnswer.upsert({
       where: { attemptId_questionId: { attemptId, questionId } },
-      create: { attemptId, questionId, score: dto.score, feedback: dto.feedback, isCorrect: dto.score >= q.points },
+      create: {
+        attemptId,
+        questionId,
+        score: dto.score,
+        feedback: dto.feedback,
+        isCorrect: dto.score >= q.points,
+      },
       update: { score: dto.score, feedback: dto.feedback, isCorrect: dto.score >= q.points },
     });
     return this.recomputeTotals(attemptId);
@@ -491,8 +706,19 @@ export class ExamsService {
     const a = await this.getAttemptOrThrow(attemptId);
     const questions = await this.fullQuestions(a.examId);
     const result = gradeAll(
-      questions.map((q) => ({ id: q.id, type: q.type, points: q.points, acceptedAnswers: q.acceptedAnswers, options: q.options })),
-      a.answers.map((x) => ({ questionId: x.questionId, optionId: x.optionId, text: x.text, score: x.score })),
+      questions.map((q) => ({
+        id: q.id,
+        type: q.type,
+        points: q.points,
+        acceptedAnswers: q.acceptedAnswers,
+        options: q.options,
+      })),
+      a.answers.map((x) => ({
+        questionId: x.questionId,
+        optionId: x.optionId,
+        text: x.text,
+        score: x.score,
+      })),
     );
     const finished = !ACTIVE_STATUSES.includes(a.status);
     return this.prisma.examAttempt.update({
@@ -501,7 +727,9 @@ export class ExamsService {
         autoScore: result.autoScore,
         manualScore: result.manualScore,
         totalScore: result.totalScore,
-        ...(finished && a.status !== AttemptStatus.CLOSED ? { status: result.pending ? AttemptStatus.SUBMITTED : AttemptStatus.GRADED } : {}),
+        ...(finished && a.status !== AttemptStatus.CLOSED
+          ? { status: result.pending ? AttemptStatus.SUBMITTED : AttemptStatus.GRADED }
+          : {}),
       },
     });
   }
@@ -512,7 +740,12 @@ export class ExamsService {
     const now = Date.now();
     const candidates = await this.prisma.examAttempt.findMany({
       where: { status: AttemptStatus.IN_PROGRESS, exam: { antiCheat: true } },
-      select: { id: true, lastHeartbeat: true, startedAt: true, exam: { select: { heartbeatGraceSec: true } } },
+      select: {
+        id: true,
+        lastHeartbeat: true,
+        startedAt: true,
+        exam: { select: { heartbeatGraceSec: true } },
+      },
     });
     for (const a of candidates) {
       const last = (a.lastHeartbeat ?? a.startedAt).getTime();

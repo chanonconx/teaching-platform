@@ -57,11 +57,20 @@ export function gradeQuestion(q: GradableQuestion, a: GradableAnswer | undefined
 export function gradeAll(questions: GradableQuestion[], answers: GradableAnswer[]) {
   const byQ = new Map(answers.map((a) => [a.questionId, a]));
   const graded = questions.map((q) => gradeQuestion(q, byQ.get(q.id)));
-  const autoTypes = new Set<QuestionType>([QuestionType.MULTIPLE_CHOICE, QuestionType.TRUE_FALSE, QuestionType.FILL_BLANK, QuestionType.CODE]);
+  const autoTypes = new Set<QuestionType>([
+    QuestionType.MULTIPLE_CHOICE,
+    QuestionType.TRUE_FALSE,
+    QuestionType.FILL_BLANK,
+    QuestionType.CODE,
+  ]);
   const autoScore = round2(
-    graded.filter((g) => autoTypes.has(questions.find((q) => q.id === g.questionId)!.type)).reduce((s, g) => s + (g.score ?? 0), 0),
+    graded
+      .filter((g) => autoTypes.has(questions.find((q) => q.id === g.questionId)!.type))
+      .reduce((s, g) => s + (g.score ?? 0), 0),
   );
-  const manual = graded.filter((g) => !autoTypes.has(questions.find((q) => q.id === g.questionId)!.type));
+  const manual = graded.filter(
+    (g) => !autoTypes.has(questions.find((q) => q.id === g.questionId)!.type),
+  );
   const manualScore = manual.length ? round2(manual.reduce((s, g) => s + (g.score ?? 0), 0)) : 0;
   const pending = manual.some((g) => g.score == null);
   return { graded, autoScore, manualScore, totalScore: round2(autoScore + manualScore), pending };

@@ -23,7 +23,10 @@ export function computeProgress(
 
   if (forceComplete && !prev?.completed && p > prevMax + FORCE_COMPLETE_TOLERANCE_SEC) {
     // ไม่รับตำแหน่งที่กระโดดข้าม
-    return { next: prev ?? { lastPosition: 0, maxPosition: 0, watchedPct: 0, completed: false }, rejected: true };
+    return {
+      next: prev ?? { lastPosition: 0, maxPosition: 0, watchedPct: 0, completed: false },
+      rejected: true,
+    };
   }
 
   const clamped = d > 0 ? Math.min(p, d) : p;

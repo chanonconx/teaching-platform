@@ -3,7 +3,15 @@ import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Role } from '@prisma/client';
 import { CurrentUser, JwtUser } from '../common/decorators/current-user.decorator';
 import { Roles } from '../common/decorators/roles.decorator';
-import { AnswerDto, CreateExamDto, DecisionDto, GradeAnswerDto, SetQuestionsDto, UpdateExamDto, ViolationDto } from './dto/exams.dto';
+import {
+  AnswerDto,
+  CreateExamDto,
+  DecisionDto,
+  GradeAnswerDto,
+  SetQuestionsDto,
+  UpdateExamDto,
+  ViolationDto,
+} from './dto/exams.dto';
 import { ExamsService } from './exams.service';
 
 @ApiTags('exams')
@@ -15,7 +23,11 @@ export class ExamsController {
   // ---- exams ----
   @Post('classes/:classId/exams')
   @Roles(Role.TEACHER)
-  create(@CurrentUser() user: JwtUser, @Param('classId') classId: string, @Body() dto: CreateExamDto) {
+  create(
+    @CurrentUser() user: JwtUser,
+    @Param('classId') classId: string,
+    @Body() dto: CreateExamDto,
+  ) {
     return this.svc.create(classId, user, dto);
   }
 
@@ -43,7 +55,11 @@ export class ExamsController {
 
   @Put('exams/:id/questions')
   @Roles(Role.TEACHER)
-  setQuestions(@CurrentUser() user: JwtUser, @Param('id') id: string, @Body() dto: SetQuestionsDto) {
+  setQuestions(
+    @CurrentUser() user: JwtUser,
+    @Param('id') id: string,
+    @Body() dto: SetQuestionsDto,
+  ) {
     return this.svc.setQuestions(id, user, dto);
   }
 
@@ -67,7 +83,12 @@ export class ExamsController {
 
   @Put('attempts/:id/answers/:questionId')
   @Roles(Role.STUDENT)
-  answer(@CurrentUser() user: JwtUser, @Param('id') id: string, @Param('questionId') questionId: string, @Body() dto: AnswerDto) {
+  answer(
+    @CurrentUser() user: JwtUser,
+    @Param('id') id: string,
+    @Param('questionId') questionId: string,
+    @Body() dto: AnswerDto,
+  ) {
     return this.svc.saveAnswer(id, questionId, user, dto);
   }
 
@@ -109,7 +130,12 @@ export class ExamsController {
 
   @Patch('attempts/:id/answers/:questionId/grade')
   @Roles(Role.TEACHER)
-  grade(@CurrentUser() user: JwtUser, @Param('id') id: string, @Param('questionId') questionId: string, @Body() dto: GradeAnswerDto) {
+  grade(
+    @CurrentUser() user: JwtUser,
+    @Param('id') id: string,
+    @Param('questionId') questionId: string,
+    @Body() dto: GradeAnswerDto,
+  ) {
     return this.svc.gradeAnswer(id, questionId, user, dto);
   }
 }

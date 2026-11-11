@@ -14,7 +14,11 @@ export class VideosController {
 
   @Post('classes/:classId/videos')
   @Roles(Role.TEACHER)
-  create(@CurrentUser() user: JwtUser, @Param('classId') classId: string, @Body() dto: CreateVideoDto) {
+  create(
+    @CurrentUser() user: JwtUser,
+    @Param('classId') classId: string,
+    @Body() dto: CreateVideoDto,
+  ) {
     return this.svc.create(classId, user, dto);
   }
 

@@ -51,7 +51,11 @@ export class QuestionDto {
   @ApiPropertyOptional() @IsOptional() @IsInt() order?: number;
   @ApiProperty() @IsString() @MinLength(1) prompt: string;
   @ApiPropertyOptional() @IsOptional() @IsNumber() @Min(0) points?: number;
-  @ApiPropertyOptional({ type: [String] }) @IsOptional() @IsArray() @IsString({ each: true }) acceptedAnswers?: string[];
+  @ApiPropertyOptional({ type: [String] })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  acceptedAnswers?: string[];
   @ApiPropertyOptional({ type: [QuestionOptionDto] })
   @IsOptional()
   @IsArray()

@@ -26,7 +26,9 @@ describe('judge.util', () => {
     const base = { stdout: '42', expectedOutput: '42', memoryKb: 1000, memoryLimitMb: 128 };
     it('maps accepted vs wrong answer by comparing output', () => {
       expect(mapJudge0Status({ ...base, statusId: 3 })).toBe(JudgeStatus.ACCEPTED);
-      expect(mapJudge0Status({ ...base, statusId: 3, stdout: '41' })).toBe(JudgeStatus.WRONG_ANSWER);
+      expect(mapJudge0Status({ ...base, statusId: 3, stdout: '41' })).toBe(
+        JudgeStatus.WRONG_ANSWER,
+      );
       expect(mapJudge0Status({ ...base, statusId: 4 })).toBe(JudgeStatus.ACCEPTED);
     });
     it('maps TLE / compile / runtime', () => {
@@ -35,8 +37,12 @@ describe('judge.util', () => {
       expect(mapJudge0Status({ ...base, statusId: 11 })).toBe(JudgeStatus.RUNTIME_ERROR);
     });
     it('detects memory limit', () => {
-      expect(mapJudge0Status({ ...base, statusId: 3, memoryKb: 200 * 1024 })).toBe(JudgeStatus.MEMORY_LIMIT);
-      expect(mapJudge0Status({ ...base, statusId: 7, memoryKb: 128 * 1024 })).toBe(JudgeStatus.MEMORY_LIMIT);
+      expect(mapJudge0Status({ ...base, statusId: 3, memoryKb: 200 * 1024 })).toBe(
+        JudgeStatus.MEMORY_LIMIT,
+      );
+      expect(mapJudge0Status({ ...base, statusId: 7, memoryKb: 128 * 1024 })).toBe(
+        JudgeStatus.MEMORY_LIMIT,
+      );
     });
     it('maps unknown to internal error', () => {
       expect(mapJudge0Status({ ...base, statusId: 13 })).toBe(JudgeStatus.INTERNAL_ERROR);
@@ -45,9 +51,15 @@ describe('judge.util', () => {
 
   describe('overallStatus', () => {
     it('is ACCEPTED only when all pass, else first failure', () => {
-      expect(overallStatus([{ status: JudgeStatus.ACCEPTED }, { status: JudgeStatus.ACCEPTED }])).toBe(JudgeStatus.ACCEPTED);
       expect(
-        overallStatus([{ status: JudgeStatus.ACCEPTED }, { status: JudgeStatus.TIME_LIMIT }, { status: JudgeStatus.WRONG_ANSWER }]),
+        overallStatus([{ status: JudgeStatus.ACCEPTED }, { status: JudgeStatus.ACCEPTED }]),
+      ).toBe(JudgeStatus.ACCEPTED);
+      expect(
+        overallStatus([
+          { status: JudgeStatus.ACCEPTED },
+          { status: JudgeStatus.TIME_LIMIT },
+          { status: JudgeStatus.WRONG_ANSWER },
+        ]),
       ).toBe(JudgeStatus.TIME_LIMIT);
       expect(overallStatus([])).toBe(JudgeStatus.INTERNAL_ERROR);
     });

@@ -17,8 +17,15 @@ import {
 export class CreateAssignmentDto {
   @ApiProperty() @IsString() @MinLength(1) title: string;
   @ApiPropertyOptional() @IsOptional() @IsString() description?: string;
-  @ApiPropertyOptional({ enum: AssignmentType }) @IsOptional() @IsEnum(AssignmentType) type?: AssignmentType;
-  @ApiPropertyOptional({ type: [String] }) @IsOptional() @IsArray() @IsString({ each: true }) attachmentIds?: string[];
+  @ApiPropertyOptional({ enum: AssignmentType })
+  @IsOptional()
+  @IsEnum(AssignmentType)
+  type?: AssignmentType;
+  @ApiPropertyOptional({ type: [String] })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  attachmentIds?: string[];
   @ApiPropertyOptional() @IsOptional() @IsNumber() @Min(0) maxScore?: number;
   @ApiPropertyOptional() @IsOptional() @IsDateString() dueAt?: string | null;
   @ApiPropertyOptional() @IsOptional() @IsBoolean() allowLate?: boolean;
@@ -32,7 +39,11 @@ export class UpdateAssignmentDto extends CreateAssignmentDto {
 
 export class SubmitAssignmentDto {
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(20000) text?: string;
-  @ApiPropertyOptional({ type: [String] }) @IsOptional() @IsArray() @IsString({ each: true }) fileIds?: string[];
+  @ApiPropertyOptional({ type: [String] })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  fileIds?: string[];
 }
 
 export class GradeSubmissionDto {

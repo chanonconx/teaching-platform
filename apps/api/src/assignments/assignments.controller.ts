@@ -1,8 +1,21 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Put } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Put,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Role } from '@prisma/client';
 import { CurrentUser, JwtUser } from '../common/decorators/current-user.decorator';
 import { Roles } from '../common/decorators/roles.decorator';
+import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
+import { RolesGuard } from '../common/guards/roles.guard';
 import { AssignmentsService } from './assignments.service';
 import {
   CreateAssignmentDto,
@@ -14,75 +27,97 @@ import {
 
 @ApiTags('assignments')
 @ApiBearerAuth()
+@UseGuards(JwtAuthGuard, RolesGuard)
 @Controller()
 export class AssignmentsController {
   constructor(private svc: AssignmentsService) {}
 
-  @Post('classes/:classId/assignments')
   @Roles(Role.TEACHER)
-  create(@CurrentUser() user: JwtUser, @Param('classId') classId: string, @Body() dto: CreateAssignmentDto) {
+  @Post('classes/:classId/assignments')
+  create(
+    @Param('classId') classId: string,
+    @CurrentUser() user: JwtUser,
+    @Body() dto: CreateAssignmentDto,
+  ) {
     return this.svc.create(classId, user, dto);
   }
 
   @Get('classes/:classId/assignments')
-  list(@CurrentUser() user: JwtUser, @Param('classId') classId: string) {
+  list(@Param('classId') classId: string, @CurrentUser() user: JwtUser) {
     return this.svc.list(classId, user);
   }
 
-  @Get('classes/:classId/students/:studentId/submissions')
+  @Get('assignments/:id')
+  get(@Param('id') id: string, @CurrentUser() user: JwtUser) {
+    return this.svc.get(id, user);
+  }
+
   @Roles(Role.TEACHER)
-  byStudent(
+  @Patch('assignments/:id')
+  update(
+    @Param('id') id: string,
     @CurrentUser() user: JwtUser,
+    @Body() dto: UpdateAssignmentDto,
+  ) {
+    return this.svc.update(id, user, dto);
+  }
+
+  @Roles(Role.TEACHER)
+  @Delete('assignments/:id')
+  remove(@Param('id') id: string, @CurrentUser() user: JwtUser) {
+    return this.svc.remove(id, user);
+  }
+
+  // ---------- Submissions ----------
+  @Roles(Role.STUDENT)
+  @Put('assignments/:id/submission')
+  submit(
+    @Param('id') id: string,
+    @CurrentUser() user: JwtUser,
+    @Body() dto: SubmitAssignmentDto,
+  ) {
+    return this.svc.submit(id, user, dto);
+  }
+
+  @Roles(Role.STUDENT)
+  @Get('assignments/:id/submission')
+  mySubmission(@Param('id') id: string, @CurrentUser() user: JwtUser) {
+    return this.svc.mySubmission(id, user);
+  }
+
+  @Roles(Role.TEACHER)
+  @Get('assignments/:id/submissions')
+  listSubmissions(@Param('id') id: string, @CurrentUser() user: JwtUser) {
+    return this.svc.listSubmissions(id, user);
+  }
+
+  @Roles(Role.TEACHER)
+  @Get('classes/:classId/students/:studentId/assignments')
+  byStudent(
     @Param('classId') classId: string,
     @Param('studentId') studentId: string,
+    @CurrentUser() user: JwtUser,
   ) {
     return this.svc.byStudent(classId, studentId, user);
   }
 
-  @Get('assignments/:id')
-  get(@CurrentUser() user: JwtUser, @Param('id') id: string) {
-    return this.svc.get(id, user);
-  }
-
-  @Patch('assignments/:id')
   @Roles(Role.TEACHER)
-  update(@CurrentUser() user: JwtUser, @Param('id') id: string, @Body() dto: UpdateAssignmentDto) {
-    return this.svc.update(id, user, dto);
-  }
-
-  @Delete('assignments/:id')
-  @Roles(Role.TEACHER)
-  remove(@CurrentUser() user: JwtUser, @Param('id') id: string) {
-    return this.svc.remove(id, user);
-  }
-
-  @Put('assignments/:id/submission')
-  @Roles(Role.STUDENT)
-  submit(@CurrentUser() user: JwtUser, @Param('id') id: string, @Body() dto: SubmitAssignmentDto) {
-    return this.svc.submit(id, user, dto);
-  }
-
-  @Get('assignments/:id/submission')
-  @Roles(Role.STUDENT)
-  mySubmission(@CurrentUser() user: JwtUser, @Param('id') id: string) {
-    return this.svc.mySubmission(id, user);
-  }
-
-  @Get('assignments/:id/submissions')
-  @Roles(Role.TEACHER)
-  submissions(@CurrentUser() user: JwtUser, @Param('id') id: string) {
-    return this.svc.listSubmissions(id, user);
-  }
-
   @Patch('submissions/:id/grade')
-  @Roles(Role.TEACHER)
-  grade(@CurrentUser() user: JwtUser, @Param('id') id: string, @Body() dto: GradeSubmissionDto) {
+  grade(
+    @Param('id') id: string,
+    @CurrentUser() user: JwtUser,
+    @Body() dto: GradeSubmissionDto,
+  ) {
     return this.svc.grade(id, user, dto);
   }
 
-  @Post('submissions/:id/return')
   @Roles(Role.TEACHER)
-  returnSubmission(@CurrentUser() user: JwtUser, @Param('id') id: string, @Body() dto: ReturnSubmissionDto) {
+  @Post('submissions/:id/return')
+  returnSubmission(
+    @Param('id') id: string,
+    @CurrentUser() user: JwtUser,
+    @Body() dto: ReturnSubmissionDto,
+  ) {
     return this.svc.returnSubmission(id, user, dto);
   }
 }

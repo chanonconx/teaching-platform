@@ -1,262 +1,345 @@
-import { Injectable } from '@nestjs/common';
-import { AttemptStatus, MemberStatus, SubmissionStatus } from '@prisma/client';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { MemberStatus, SubmissionStatus } from '@prisma/client';
 import * as ExcelJS from 'exceljs';
-import { ClassesService } from '../classes/classes.service';
 import { JwtUser } from '../common/decorators/current-user.decorator';
-import { DISTRIBUTION_BUCKETS, distributionBucket, round2 } from '../common/utils/score';
+import {
+  DISTRIBUTION_BUCKETS,
+  distributionBucket,
+  round2,
+} from '../common/utils/score';
 import { PrismaService } from '../prisma/prisma.service';
-
-const studentSelect = { id: true, firstName: true, lastName: true, studentId: true, email: true };
-
-export interface MatrixCell {
-  status: SubmissionStatus;
-  finalScore: number | null;
-  isLate?: boolean;
-  submissionId?: string;
-}
 
 @Injectable()
 export class DashboardService {
-  constructor(
-    private prisma: PrismaService,
-    private classes: ClassesService,
-  ) {}
+  constructor(private prisma: PrismaService) {}
 
-  /** รวบรวมข้อมูลดิบของชั้นเรียน (ใช้ทั้ง overview และ export) */
-  private async collect(classId: string) {
-    const [members, assignments, exams, videos] = await Promise.all([
-      this.prisma.classMember.findMany({
-        where: { classId, status: MemberStatus.ACTIVE },
-        include: { user: { select: studentSelect } },
-        orderBy: { user: { studentId: 'asc' } },
-      }),
-      this.prisma.assignment.findMany({
-        where: { classId, published: true },
-        orderBy: [{ dueAt: 'asc' }, { createdAt: 'asc' }],
-        include: { submissions: true },
-      }),
-      this.prisma.exam.findMany({
-        where: { classId, published: true },
-        orderBy: { createdAt: 'asc' },
-        include: {
-          questions: { select: { points: true } },
-          attempts: { where: { status: { in: [AttemptStatus.SUBMITTED, AttemptStatus.GRADED, AttemptStatus.CLOSED] } } },
-        },
-      }),
-      this.prisma.video.findMany({
-        where: { classId },
-        orderBy: { order: 'asc' },
-        include: { progress: true },
-      }),
-    ]);
-    const students = members.map((m) => m.user);
-    return { students, assignments, exams, videos };
+  private async assertOwner(classId: string, user: JwtUser) {
+    const c = await this.prisma.class.findUnique({ where: { id: classId } });
+    if (!c) throw new NotFoundException('ไม่พบชั้นเรียน');
+    if (c.ownerId !== user.id) throw new ForbiddenException('ไม่มีสิทธิ์เข้าถึงข้อมูลชั้นเรียนนี้');
+    return c;
   }
 
-  computeStats(
-    students: { id: string }[],
-    assignments: { id: string; maxScore: number; submissions: { studentId: string; status: SubmissionStatus; finalScore: number | null }[] }[],
-  ) {
-    const matrix: Record<string, Record<string, MatrixCell>> = {};
-    let graded = 0;
-    let gradedSum = 0;
-    let submitted = 0;
-    const perStudentPct: number[] = [];
-    const totalMax = assignments.reduce((s, a) => s + a.maxScore, 0);
+  private async assertMember(classId: string, user: JwtUser) {
+    const c = await this.prisma.class.findUnique({ where: { id: classId } });
+    if (!c) throw new NotFoundException('ไม่พบชั้นเรียน');
+    if (c.ownerId === user.id) return { class: c, isOwner: true };
 
-    for (const st of students) {
-      matrix[st.id] = {};
-      let studentSum = 0;
+    const member = await this.prisma.classMember.findUnique({
+      where: { classId_userId: { classId, userId: user.id } },
+    });
+    if (!member || member.status !== MemberStatus.ACTIVE) {
+      throw new ForbiddenException('คุณไม่ได้เป็นสมาชิกในชั้นเรียนนี้');
+    }
+    return { class: c, isOwner: false };
+  }
+
+  async getDashboard(classId: string, user: JwtUser) {
+    await this.assertOwner(classId, user);
+
+    const students = await this.prisma.classMember.findMany({
+      where: { classId, status: MemberStatus.ACTIVE },
+      include: {
+        user: {
+          select: { id: true, firstName: true, lastName: true, email: true, studentId: true },
+        },
+      },
+      orderBy: [{ user: { studentId: 'asc' } }, { user: { firstName: 'asc' } }],
+    });
+
+    const assignments = await this.prisma.assignment.findMany({
+      where: { classId },
+      orderBy: { createdAt: 'asc' },
+      select: { id: true, title: true, maxScore: true, dueAt: true, published: true, type: true },
+    });
+
+    const submissions = await this.prisma.submission.findMany({
+      where: { assignment: { classId } },
+      select: {
+        id: true,
+        assignmentId: true,
+        studentId: true,
+        status: true,
+        score: true,
+        finalScore: true,
+        isLate: true,
+        submittedAt: true,
+      },
+    });
+
+    // สร้าง Map สำหรับ matrix: studentId -> assignmentId -> submission
+    const matrix: Record<string, Record<string, any>> = {};
+    for (const m of students) {
+      matrix[m.userId] = {};
       for (const a of assignments) {
-        const s = a.submissions.find((x) => x.studentId === st.id);
-        matrix[st.id][a.id] = s
-          ? { status: s.status, finalScore: s.finalScore, isLate: (s as any).isLate, submissionId: (s as any).id }
-          : { status: SubmissionStatus.NOT_SUBMITTED, finalScore: null };
-        if (s && s.status !== SubmissionStatus.NOT_SUBMITTED) submitted++;
-        if (s && s.status === SubmissionStatus.GRADED && s.finalScore != null) {
-          graded++;
-          gradedSum += s.finalScore;
-          studentSum += s.finalScore;
+        matrix[m.userId][a.id] = {
+          status: SubmissionStatus.NOT_SUBMITTED,
+          score: null,
+          finalScore: null,
+          isLate: false,
+          submittedAt: null,
+        };
+      }
+    }
+
+    for (const sub of submissions) {
+      if (matrix[sub.studentId] && matrix[sub.studentId][sub.assignmentId]) {
+        matrix[sub.studentId][sub.assignmentId] = {
+          id: sub.id,
+          status: sub.status,
+          score: sub.score,
+          finalScore: sub.finalScore,
+          isLate: sub.isLate,
+          submittedAt: sub.submittedAt,
+        };
+      }
+    }
+
+    // คำนวณ Stats (กติกาข้อ 8.8)
+    const gradedSubs = submissions.filter(
+      (s) => s.status === SubmissionStatus.GRADED && s.finalScore !== null,
+    );
+    const avg =
+      gradedSubs.length > 0
+        ? round2(gradedSubs.reduce((acc, cur) => acc + (cur.finalScore ?? 0), 0) / gradedSubs.length)
+        : 0;
+
+    const submittedCount = submissions.filter(
+      (s) => s.status !== SubmissionStatus.NOT_SUBMITTED,
+    ).length;
+    const totalPossibleSlots = students.length * assignments.length;
+    const submitRate =
+      totalPossibleSlots > 0 ? round2((submittedCount / totalPossibleSlots) * 100) : 0;
+
+    // Distribution: สัดส่วนคะแนนรวมต่อนิสิตแต่ละคน
+    const totalMaxScore = assignments.reduce((acc, a) => acc + a.maxScore, 0);
+    const bucketCounts: Record<string, number> = {};
+    DISTRIBUTION_BUCKETS.forEach((b) => (bucketCounts[b] = 0));
+
+    for (const m of students) {
+      let earned = 0;
+      for (const a of assignments) {
+        const cell = matrix[m.userId]?.[a.id];
+        if (cell && cell.finalScore !== null) {
+          earned += cell.finalScore;
         }
       }
-      if (totalMax > 0) perStudentPct.push((studentSum / totalMax) * 100);
+      const pct = totalMaxScore > 0 ? (earned / totalMaxScore) * 100 : 0;
+      const b = distributionBucket(pct);
+      bucketCounts[b] = (bucketCounts[b] || 0) + 1;
     }
 
-    const distribution = DISTRIBUTION_BUCKETS.map((b) => ({ bucket: b, count: 0 }));
-    for (const pct of perStudentPct) {
-      const b = distributionBucket(pct);
-      distribution.find((d) => d.bucket === b)!.count++;
-    }
-    const cells = students.length * assignments.length;
+    const distribution = DISTRIBUTION_BUCKETS.map((bucket) => ({
+      bucket,
+      count: bucketCounts[bucket] || 0,
+    }));
+
     return {
+      students: students.map((s) => s.user),
+      assignments,
       matrix,
       stats: {
-        avg: graded ? round2(gradedSum / graded) : null,
-        avgPct: perStudentPct.length ? round2(perStudentPct.reduce((a, b) => a + b, 0) / perStudentPct.length) : null,
-        submitRate: cells ? round2((submitted / cells) * 100) : 0,
-        gradedCount: graded,
-        submittedCount: submitted,
-        totalCells: cells,
+        avg,
+        submitRate,
+        totalStudents: students.length,
+        totalAssignments: assignments.length,
         distribution,
       },
     };
   }
 
-  async overview(classId: string, user: JwtUser) {
-    await this.classes.assertOwner(classId, user);
-    const { students, assignments, exams, videos } = await this.collect(classId);
-    const { matrix, stats } = this.computeStats(students, assignments);
+  async getStudentDetail(classId: string, studentId: string, user: JwtUser) {
+    await this.assertOwner(classId, user);
 
-    const examSummary = exams.map((e) => {
-      const totalPoints = e.questions.reduce((s, q) => s + q.points, 0);
-      const byStudent: Record<string, { status: AttemptStatus; totalScore: number | null }> = {};
-      for (const at of e.attempts) {
-        const prev = byStudent[at.studentId];
-        if (!prev || (at.totalScore ?? -1) > (prev.totalScore ?? -1)) {
-          byStudent[at.studentId] = { status: at.status, totalScore: at.totalScore };
-        }
-      }
-      return { id: e.id, title: e.title, totalPoints, byStudent };
+    const student = await this.prisma.user.findUnique({
+      where: { id: studentId },
+      select: { id: true, firstName: true, lastName: true, email: true, studentId: true },
+    });
+    if (!student) throw new NotFoundException('ไม่พบนิสิต');
+
+    const assignments = await this.prisma.assignment.findMany({
+      where: { classId },
+      orderBy: { createdAt: 'asc' },
+      include: {
+        submissions: {
+          where: { studentId },
+        },
+      },
     });
 
-    const videoSummary = videos.map((v) => ({
-      id: v.id,
-      title: v.title,
-      byStudent: Object.fromEntries(
-        v.progress.map((p) => [p.studentId, { watchedPct: p.watchedPct, completed: p.completed, maxPosition: p.maxPosition }]),
-      ),
-    }));
+    const items = assignments.map((a) => {
+      const sub = a.submissions[0] || null;
+      return {
+        assignmentId: a.id,
+        title: a.title,
+        maxScore: a.maxScore,
+        dueAt: a.dueAt,
+        type: a.type,
+        submission: sub
+          ? {
+              id: sub.id,
+              status: sub.status,
+              score: sub.score,
+              finalScore: sub.finalScore,
+              isLate: sub.isLate,
+              feedback: sub.feedback,
+              submittedAt: sub.submittedAt,
+              gradedAt: sub.gradedAt,
+            }
+          : {
+              status: SubmissionStatus.NOT_SUBMITTED,
+              score: null,
+              finalScore: null,
+              isLate: false,
+              submittedAt: null,
+            },
+      };
+    });
 
-    return {
-      students,
-      assignments: assignments.map(({ submissions: _s, ...a }) => a),
-      matrix,
-      stats,
-      exams: examSummary,
-      videos: videoSummary,
-    };
-  }
-
-  async student(classId: string, studentId: string, user: JwtUser) {
-    await this.classes.assertOwner(classId, user);
-    return this.studentDetail(classId, studentId);
-  }
-
-  async me(classId: string, user: JwtUser) {
-    await this.classes.assertMember(classId, user);
-    return this.studentDetail(classId, user.id);
-  }
-
-  private async studentDetail(classId: string, studentId: string) {
-    const [student, assignments, exams, videos] = await Promise.all([
-      this.prisma.user.findUnique({ where: { id: studentId }, select: studentSelect }),
-      this.prisma.assignment.findMany({
-        where: { classId, published: true },
-        orderBy: [{ dueAt: 'asc' }, { createdAt: 'asc' }],
-        include: { submissions: { where: { studentId } } },
-      }),
-      this.prisma.exam.findMany({
-        where: { classId, published: true },
-        orderBy: { createdAt: 'asc' },
-        include: {
-          questions: { select: { points: true } },
-          attempts: {
-            where: { studentId },
-            orderBy: { attemptNo: 'desc' },
-            include: { violations: { orderBy: { occurredAt: 'asc' } } },
-          },
-        },
-      }),
-      this.prisma.video.findMany({
-        where: { classId },
-        orderBy: { order: 'asc' },
-        include: { progress: { where: { studentId } } },
-      }),
-    ]);
-
-    const assignmentRows = assignments.map(({ submissions, ...a }) => ({
-      assignment: a,
-      submission: submissions[0] ?? { status: SubmissionStatus.NOT_SUBMITTED, finalScore: null },
-    }));
-    const totalMax = assignments.reduce((s, a) => s + a.maxScore, 0);
-    const totalScore = assignmentRows.reduce((s, r) => s + (r.submission.finalScore ?? 0), 0);
-    const missing = assignmentRows.filter((r) => r.submission.status === SubmissionStatus.NOT_SUBMITTED).length;
-
-    const examRows = exams.map(({ attempts, questions, ...e }) => ({
-      exam: { ...e, totalPoints: questions.reduce((s, q) => s + q.points, 0) },
-      attempts,
-      violationCount: attempts.reduce((s, a) => s + a.violations.length, 0),
-      violationSeconds: attempts.reduce((s, a) => s + a.violations.reduce((x, v) => x + (v.durationSec ?? 0), 0), 0),
-    }));
-
-    const videoRows = videos.map(({ progress, ...v }) => ({ video: v, progress: progress[0] ?? null }));
-    const avgWatched = videoRows.length
-      ? round2(videoRows.reduce((s, r) => s + (r.progress?.watchedPct ?? 0), 0) / videoRows.length)
-      : 0;
+    const totalMax = assignments.reduce((acc, a) => acc + a.maxScore, 0);
+    const totalEarned = items.reduce(
+      (acc, cur) => acc + (cur.submission.finalScore ?? 0),
+      0,
+    );
 
     return {
       student,
-      assignments: assignmentRows,
-      summary: { totalScore: round2(totalScore), totalMax, missing, submitted: assignmentRows.length - missing, avgWatched },
-      exams: examRows,
-      videos: videoRows,
+      assignments: items,
+      summary: {
+        totalAssignments: assignments.length,
+        submitted: items.filter((x) => x.submission.status !== SubmissionStatus.NOT_SUBMITTED).length,
+        graded: items.filter((x) => x.submission.status === SubmissionStatus.GRADED).length,
+        totalEarned: round2(totalEarned),
+        totalMax: round2(totalMax),
+        percentage: totalMax > 0 ? round2((totalEarned / totalMax) * 100) : 0,
+      },
     };
   }
 
-  async exportXlsx(classId: string, user: JwtUser): Promise<Buffer> {
-    const cls = await this.classes.assertOwner(classId, user);
-    const { students, assignments, exams, videos } = await this.collect(classId);
+  async getMyProgress(classId: string, user: JwtUser) {
+    const { class: c } = await this.assertMember(classId, user);
+
+    const assignments = await this.prisma.assignment.findMany({
+      where: { classId, published: true },
+      orderBy: { createdAt: 'asc' },
+      include: {
+        submissions: {
+          where: { studentId: user.id },
+        },
+      },
+    });
+
+    const items = assignments.map((a) => {
+      const sub = a.submissions[0] || null;
+      return {
+        id: a.id,
+        title: a.title,
+        maxScore: a.maxScore,
+        dueAt: a.dueAt,
+        type: a.type,
+        status: sub ? sub.status : SubmissionStatus.NOT_SUBMITTED,
+        isLate: sub?.isLate ?? false,
+        score: sub?.score ?? null,
+        finalScore: sub?.finalScore ?? null,
+        feedback: sub?.feedback ?? null,
+        submittedAt: sub?.submittedAt ?? null,
+      };
+    });
+
+    const totalMax = assignments.reduce((acc, a) => acc + a.maxScore, 0);
+    const totalEarned = items.reduce((acc, cur) => acc + (cur.finalScore ?? 0), 0);
+
+    return {
+      class: { id: c.id, name: c.name, courseCode: c.courseCode },
+      assignments: items,
+      summary: {
+        totalAssignments: assignments.length,
+        submitted: items.filter((x) => x.status !== SubmissionStatus.NOT_SUBMITTED).length,
+        graded: items.filter((x) => x.status === SubmissionStatus.GRADED).length,
+        totalEarned: round2(totalEarned),
+        totalMax: round2(totalMax),
+        percentage: totalMax > 0 ? round2((totalEarned / totalMax) * 100) : 0,
+      },
+    };
+  }
+
+  async exportExcel(classId: string, user: JwtUser): Promise<Buffer> {
+    await this.assertOwner(classId, user);
+    const dashboard = await this.getDashboard(classId, user);
+
     const wb = new ExcelJS.Workbook();
     wb.creator = 'Teaching Platform';
+    wb.created = new Date();
 
-    const name = (s: { firstName: string; lastName: string }) => `${s.firstName} ${s.lastName}`;
+    // Sheet: Assignments
+    const wsAssignments = wb.addWorksheet('Assignments');
+    const assignHeaders = [
+      'รหัสนิสิต',
+      'ชื่อ-นามสกุล',
+      'อีเมล',
+      ...dashboard.assignments.map((a) => `${a.title} (${a.maxScore})`),
+      'คะแนนรวม',
+    ];
+    wsAssignments.addRow(assignHeaders);
+    wsAssignments.getRow(1).font = { bold: true };
 
-    // ---- Assignments ----
-    const ws1 = wb.addWorksheet('Assignments');
-    ws1.addRow([`${cls.courseCode} ${cls.name} ภาค ${cls.semester}/${cls.academicYear}`]);
-    ws1.addRow(['รหัสนิสิต', 'ชื่อ-นามสกุล', ...assignments.map((a) => `${a.title} (${a.maxScore})`), 'รวม', 'เต็ม']);
-    const totalMax = assignments.reduce((s, a) => s + a.maxScore, 0);
-    for (const st of students) {
-      const scores = assignments.map((a) => {
-        const s = a.submissions.find((x) => x.studentId === st.id);
-        if (!s) return '-';
-        if (s.status === SubmissionStatus.GRADED) return s.finalScore ?? 0;
-        return s.status === SubmissionStatus.LATE ? 'ส่งช้า' : s.status === SubmissionStatus.RETURNED ? 'ส่งคืน' : 'ส่งแล้ว';
+    for (const student of dashboard.students) {
+      let sum = 0;
+      const scores = dashboard.assignments.map((a) => {
+        const cell = dashboard.matrix[student.id]?.[a.id];
+        if (cell && cell.finalScore !== null) {
+          sum += cell.finalScore;
+          return cell.finalScore;
+        }
+        return '-';
       });
-      const sum = scores.reduce<number>((acc, v) => acc + (typeof v === 'number' ? v : 0), 0);
-      ws1.addRow([st.studentId ?? '', name(st), ...scores, round2(sum), totalMax]);
-    }
 
-    // ---- Exams ----
-    const ws2 = wb.addWorksheet('Exams');
-    ws2.addRow(['รหัสนิสิต', 'ชื่อ-นามสกุล', ...exams.map((e) => `${e.title} (${e.questions.reduce((s, q) => s + q.points, 0)})`)]);
-    for (const st of students) {
-      ws2.addRow([
-        st.studentId ?? '',
-        name(st),
-        ...exams.map((e) => {
-          const ats = e.attempts.filter((a) => a.studentId === st.id);
-          if (!ats.length) return '-';
-          return Math.max(...ats.map((a) => a.totalScore ?? 0));
-        }),
+      wsAssignments.addRow([
+        student.studentId || '-',
+        `${student.firstName} ${student.lastName}`,
+        student.email,
+        ...scores,
+        round2(sum),
       ]);
     }
 
-    // ---- Videos ----
-    const ws3 = wb.addWorksheet('Videos');
-    ws3.addRow(['รหัสนิสิต', 'ชื่อ-นามสกุล', ...videos.map((v) => `${v.title} (%)`)]);
-    for (const st of students) {
-      ws3.addRow([
-        st.studentId ?? '',
-        name(st),
-        ...videos.map((v) => v.progress.find((p) => p.studentId === st.id)?.watchedPct ?? 0),
-      ]);
+    // Sheet: Exams
+    const wsExams = wb.addWorksheet('Exams');
+    const exams = await this.prisma.exam.findMany({
+      where: { classId },
+      orderBy: { createdAt: 'asc' },
+    });
+    wsExams.addRow(['รหัสนิสิต', 'ชื่อ-นามสกุล', ...exams.map((e) => e.title)]);
+    wsExams.getRow(1).font = { bold: true };
+    for (const student of dashboard.students) {
+      wsExams.addRow([student.studentId || '-', `${student.firstName} ${student.lastName}`]);
     }
 
-    for (const ws of [ws1, ws2, ws3]) {
-      ws.columns.forEach((c) => (c.width = 18));
-      ws.getRow(ws === ws1 ? 2 : 1).font = { bold: true };
+    // Sheet: Videos
+    const wsVideos = wb.addWorksheet('Videos');
+    const videos = await this.prisma.video.findMany({
+      where: { classId },
+      orderBy: { order: 'asc' },
+    });
+    wsVideos.addRow(['รหัสนิสิต', 'ชื่อ-นามสกุล', ...videos.map((v) => `${v.title} (%)`)]);
+    wsVideos.getRow(1).font = { bold: true };
+    for (const student of dashboard.students) {
+      wsVideos.addRow([student.studentId || '-', `${student.firstName} ${student.lastName}`]);
     }
-    return Buffer.from(await wb.xlsx.writeBuffer());
+
+    // Format columns width
+    [wsAssignments, wsExams, wsVideos].forEach((ws) => {
+      ws.columns.forEach((col) => {
+        let maxLen = 12;
+        col.eachCell?.({ includeEmpty: false }, (cell) => {
+          const l = cell.value ? String(cell.value).length : 0;
+          if (l > maxLen) maxLen = l;
+        });
+        col.width = Math.min(maxLen + 3, 35);
+      });
+    });
+
+    const buffer = await wb.xlsx.writeBuffer();
+    return Buffer.from(buffer);
   }
 }

@@ -1,5 +1,10 @@
 import { Logger } from '@nestjs/common';
-import { ConnectedSocket, MessageBody, SubscribeMessage, WebSocketGateway } from '@nestjs/websockets';
+import {
+  ConnectedSocket,
+  MessageBody,
+  SubscribeMessage,
+  WebSocketGateway,
+} from '@nestjs/websockets';
 import { ViolationType } from '@prisma/client';
 import { Socket } from 'socket.io';
 import { attemptRoom, SocketUser } from '../realtime/realtime.gateway';
@@ -37,10 +42,16 @@ export class ExamGateway {
   }
 
   @SubscribeMessage('exam:violation')
-  async violation(@ConnectedSocket() client: Socket, @MessageBody() body: { attemptId: string; type: ViolationType }) {
+  async violation(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() body: { attemptId: string; type: ViolationType },
+  ) {
     const u = this.user(client);
     if (!u || !body?.attemptId) return { ok: false };
-    const type = body.type === ViolationType.WINDOW_BLUR ? ViolationType.WINDOW_BLUR : ViolationType.TAB_HIDDEN;
+    const type =
+      body.type === ViolationType.WINDOW_BLUR
+        ? ViolationType.WINDOW_BLUR
+        : ViolationType.TAB_HIDDEN;
     try {
       const r = await this.exams.recordViolation(body.attemptId, type, u.id);
       return { ok: true, ...r };

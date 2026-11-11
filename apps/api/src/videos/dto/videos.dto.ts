@@ -1,6 +1,15 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { VideoResumePolicy } from '@prisma/client';
-import { IsBoolean, IsEnum, IsInt, IsNumber, IsOptional, IsString, Min, MinLength } from 'class-validator';
+import {
+  IsBoolean,
+  IsEnum,
+  IsInt,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Min,
+  MinLength,
+} from 'class-validator';
 
 export class CreateVideoDto {
   @ApiProperty() @IsString() @MinLength(1) title: string;
@@ -8,7 +17,10 @@ export class CreateVideoDto {
   @ApiProperty() @IsString() fileId: string;
   @ApiPropertyOptional() @IsOptional() @IsNumber() @Min(0) durationSec?: number;
   @ApiPropertyOptional() @IsOptional() @IsBoolean() forceComplete?: boolean;
-  @ApiPropertyOptional({ enum: VideoResumePolicy }) @IsOptional() @IsEnum(VideoResumePolicy) resumePolicy?: VideoResumePolicy;
+  @ApiPropertyOptional({ enum: VideoResumePolicy })
+  @IsOptional()
+  @IsEnum(VideoResumePolicy)
+  resumePolicy?: VideoResumePolicy;
   @ApiPropertyOptional() @IsOptional() @IsInt() order?: number;
 }
 
@@ -18,7 +30,10 @@ export class UpdateVideoDto {
   @ApiPropertyOptional() @IsOptional() @IsString() fileId?: string;
   @ApiPropertyOptional() @IsOptional() @IsNumber() @Min(0) durationSec?: number;
   @ApiPropertyOptional() @IsOptional() @IsBoolean() forceComplete?: boolean;
-  @ApiPropertyOptional({ enum: VideoResumePolicy }) @IsOptional() @IsEnum(VideoResumePolicy) resumePolicy?: VideoResumePolicy;
+  @ApiPropertyOptional({ enum: VideoResumePolicy })
+  @IsOptional()
+  @IsEnum(VideoResumePolicy)
+  resumePolicy?: VideoResumePolicy;
   @ApiPropertyOptional() @IsOptional() @IsInt() order?: number;
 }
 

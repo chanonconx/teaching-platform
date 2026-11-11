@@ -1,4 +1,9 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { MemberStatus, Role, VideoResumePolicy } from '@prisma/client';
 import { ClassesService } from '../classes/classes.service';
 import { JwtUser } from '../common/decorators/current-user.decorator';
@@ -51,7 +56,13 @@ export class VideosService {
       },
     });
     const ids = await this.classes.activeStudentIds(classId);
-    await this.notifications.notifyMany(ids, 'NEW_VIDEO', 'คลิปการสอนใหม่', `${c.name}: ${v.title}`, { classId, videoId: v.id });
+    await this.notifications.notifyMany(
+      ids,
+      'NEW_VIDEO',
+      'คลิปการสอนใหม่',
+      `${c.name}: ${v.title}`,
+      { classId, videoId: v.id },
+    );
     return v;
   }
 
@@ -68,7 +79,10 @@ export class VideosService {
         stats: {
           viewers: progress.length,
           completed: progress.filter((p) => p.completed).length,
-          avgPct: progress.length ? Math.round((progress.reduce((s, p) => s + p.watchedPct, 0) / progress.length) * 10) / 10 : 0,
+          avgPct: progress.length
+            ? Math.round((progress.reduce((s, p) => s + p.watchedPct, 0) / progress.length) * 10) /
+              10
+            : 0,
         },
       }));
     }
@@ -101,16 +115,21 @@ export class VideosService {
     const f = await this.prisma.storedFile.findUnique({ where: { id: v.fileId } });
     if (!f) throw new NotFoundException('ไม่พบไฟล์วิดีโอ');
     const url = await this.storage.presignedGetUrl(f.key, undefined, 4 * 3600);
-    const progress = user.role === Role.STUDENT
-      ? await this.prisma.videoProgress.findUnique({ where: { videoId_studentId: { videoId: id, studentId: user.id } } })
-      : null;
+    const progress =
+      user.role === Role.STUDENT
+        ? await this.prisma.videoProgress.findUnique({
+            where: { videoId_studentId: { videoId: id, studentId: user.id } },
+          })
+        : null;
     return { url, mimeType: f.mimeType, video: v, progress };
   }
 
   async myProgress(id: string, user: JwtUser) {
     const v = await this.getVideoOrThrow(id);
     await this.classes.assertMember(v.classId, user);
-    return this.prisma.videoProgress.findUnique({ where: { videoId_studentId: { videoId: id, studentId: user.id } } });
+    return this.prisma.videoProgress.findUnique({
+      where: { videoId_studentId: { videoId: id, studentId: user.id } },
+    });
   }
 
   async saveProgress(id: string, user: JwtUser, dto: ProgressDto) {
@@ -121,13 +140,23 @@ export class VideosService {
     if (!v.durationSec && dto.duration > 0) {
       await this.prisma.video.update({ where: { id }, data: { durationSec: dto.duration } });
     }
-    const prev = await this.prisma.videoProgress.findUnique({ where: { videoId_studentId: { videoId: id, studentId: user.id } } });
+    const prev = await this.prisma.videoProgress.findUnique({
+      where: { videoId_studentId: { videoId: id, studentId: user.id } },
+    });
     const { next, rejected } = computeProgress(prev, dto.position, duration, v.forceComplete);
     if (rejected) throw new BadRequestException('ไม่สามารถกรอข้ามส่วนที่ยังไม่ได้ดู');
     const saved = await this.prisma.videoProgress.upsert({
       where: { videoId_studentId: { videoId: id, studentId: user.id } },
-      create: { videoId: id, studentId: user.id, ...next, completedAt: next.completed ? new Date() : null },
-      update: { ...next, ...(next.completed && !prev?.completed ? { completedAt: new Date() } : {}) },
+      create: {
+        videoId: id,
+        studentId: user.id,
+        ...next,
+        completedAt: next.completed ? new Date() : null,
+      },
+      update: {
+        ...next,
+        ...(next.completed && !prev?.completed ? { completedAt: new Date() } : {}),
+      },
     });
     return saved;
   }
@@ -136,7 +165,9 @@ export class VideosService {
   async onExit(id: string, user: JwtUser) {
     if (user.role !== Role.STUDENT) throw new ForbiddenException('เฉพาะนิสิต');
     const v = await this.getVideoOrThrow(id);
-    const prev = await this.prisma.videoProgress.findUnique({ where: { videoId_studentId: { videoId: id, studentId: user.id } } });
+    const prev = await this.prisma.videoProgress.findUnique({
+      where: { videoId_studentId: { videoId: id, studentId: user.id } },
+    });
     if (!prev) return null;
     if (v.resumePolicy === VideoResumePolicy.RESTART_ON_EXIT && !prev.completed) {
       return this.prisma.videoProgress.update({

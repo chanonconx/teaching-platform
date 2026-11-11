@@ -14,7 +14,11 @@ export class CodeController {
 
   @Put('assignments/:assignmentId/code-problem')
   @Roles(Role.TEACHER)
-  upsert(@CurrentUser() user: JwtUser, @Param('assignmentId') assignmentId: string, @Body() dto: UpsertCodeProblemDto) {
+  upsert(
+    @CurrentUser() user: JwtUser,
+    @Param('assignmentId') assignmentId: string,
+    @Body() dto: UpsertCodeProblemDto,
+  ) {
     return this.svc.upsertForAssignment(assignmentId, user, dto);
   }
 
@@ -37,7 +41,11 @@ export class CodeController {
 
   @Get('code-problems/:id/submissions')
   @Roles(Role.TEACHER)
-  list(@CurrentUser() user: JwtUser, @Param('id') id: string, @Query('studentId') studentId?: string) {
+  list(
+    @CurrentUser() user: JwtUser,
+    @Param('id') id: string,
+    @Query('studentId') studentId?: string,
+  ) {
     return this.svc.listForTeacher(id, user, studentId);
   }
 

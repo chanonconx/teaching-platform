@@ -1,8 +1,18 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { MemberStatus, Role, SubmissionStatus } from '@prisma/client';
 import { ClassesService } from '../classes/classes.service';
 import { JwtUser } from '../common/decorators/current-user.decorator';
-import { applyLatePenalty, canEditSubmission, isLateSubmission, statusOnSubmit } from '../common/utils/score';
+import {
+  applyLatePenalty,
+  canEditSubmission,
+  isLateSubmission,
+  statusOnSubmit,
+} from '../common/utils/score';
 import { FilesService } from '../files/files.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -75,10 +85,16 @@ export class AssignmentsService {
     });
     if (a.published) {
       const ids = await this.classes.activeStudentIds(classId);
-      await this.notifications.notifyMany(ids, 'NEW_ASSIGNMENT', 'งานใหม่', `${c.name}: ${a.title}`, {
-        classId,
-        assignmentId: a.id,
-      });
+      await this.notifications.notifyMany(
+        ids,
+        'NEW_ASSIGNMENT',
+        'งานใหม่',
+        `${c.name}: ${a.title}`,
+        {
+          classId,
+          assignmentId: a.id,
+        },
+      );
     }
     return a;
   }
@@ -148,8 +164,16 @@ export class AssignmentsService {
       where: { assignmentId_studentId: { assignmentId: id, studentId: user.id } },
     });
     const now = new Date();
-    if (!canEditSubmission({ status: existing?.status ?? null, now, dueAt: a.dueAt, allowLate: a.allowLate })) {
-      if (existing?.status === SubmissionStatus.GRADED) throw new ForbiddenException('งานนี้ถูกตรวจแล้ว แก้ไขไม่ได้');
+    if (
+      !canEditSubmission({
+        status: existing?.status ?? null,
+        now,
+        dueAt: a.dueAt,
+        allowLate: a.allowLate,
+      })
+    ) {
+      if (existing?.status === SubmissionStatus.GRADED)
+        throw new ForbiddenException('งานนี้ถูกตรวจแล้ว แก้ไขไม่ได้');
       throw new ForbiddenException('เลยกำหนดส่งและงานนี้ไม่รับงานส่งช้า');
     }
     const isLate = isLateSubmission(now, a.dueAt);
@@ -202,7 +226,11 @@ export class AssignmentsService {
         student: m.user,
         submission: s
           ? { ...s, files: s.fileIds.map((fid) => fileMap.get(fid)).filter(Boolean) }
-          : { assignmentId: id, studentId: m.userId, status: SubmissionStatus.NOT_SUBMITTED as SubmissionStatus },
+          : {
+              assignmentId: id,
+              studentId: m.userId,
+              status: SubmissionStatus.NOT_SUBMITTED as SubmissionStatus,
+            },
       };
     });
   }
@@ -219,7 +247,8 @@ export class AssignmentsService {
 
   async grade(submissionId: string, user: JwtUser, dto: GradeSubmissionDto) {
     const s = await this.getSubmissionForOwner(submissionId, user);
-    if (dto.score > s.assignment.maxScore) throw new BadRequestException(`คะแนนเต็ม ${s.assignment.maxScore}`);
+    if (dto.score > s.assignment.maxScore)
+      throw new BadRequestException(`คะแนนเต็ม ${s.assignment.maxScore}`);
     const finalScore = applyLatePenalty(dto.score, s.isLate, s.assignment.latePenaltyPct);
     const updated = await this.prisma.submission.update({
       where: { id: submissionId },
@@ -275,7 +304,11 @@ export class AssignmentsService {
     });
     return assignments.map(({ submissions, ...a }) => ({
       assignment: a,
-      submission: submissions[0] ?? { assignmentId: a.id, studentId, status: SubmissionStatus.NOT_SUBMITTED },
+      submission: submissions[0] ?? {
+        assignmentId: a.id,
+        studentId,
+        status: SubmissionStatus.NOT_SUBMITTED,
+      },
     }));
   }
 }
