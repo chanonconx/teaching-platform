@@ -10,7 +10,9 @@ $radius-badge: 8px;
 :root {
   --radius-card: 12px;
   --radius-control: 12px;
-  --radius-badge: 8px;
+  --radius-badge: 10px;
+  --app-radius: 12px;
+  --border-radius-base: 12px;
 }
 
 body {
@@ -103,7 +105,10 @@ code, kbd, samp, pre, .text-mono {
 .source-toggle-wrap,
 .tabs-card,
 .custom-tabs,
-.custom-tabs :deep(.q-tab) {
+.q-tab,
+.custom-tabs .q-tab,
+.tab-active,
+.tab-active-student {
   border-radius: var(--radius-control) !important;
 }
 

@@ -81,7 +81,7 @@ onMounted(load);
 
 <style scoped lang="scss">
 .course-hero {
-  border-radius: var(--app-radius);
+  border-radius: var(--radius-card, 12px);
   background: linear-gradient(135deg, #0f766e 0%, #0d9488 50%, #14b8a6 100%);
 }
 
@@ -96,21 +96,23 @@ onMounted(load);
 
 .tabs-card {
   background: #ffffff;
-  border-radius: var(--app-radius);
+  border-radius: var(--radius-card, 12px);
   border: 1px solid rgba(226, 232, 240, 0.9);
 }
 
 .custom-tabs :deep(.q-tab) {
-  border-radius: var(--app-radius);
+  border-radius: var(--radius-control, 12px) !important;
   margin: 0 4px;
   min-height: 40px;
   font-weight: 500;
   transition: all 0.2s ease;
+  overflow: hidden;
 }
 
 :deep(.tab-active-student) {
   background: #f0fdfa !important;
   color: #0f766e !important;
   font-weight: 600;
+  border-radius: var(--radius-control, 12px) !important;
 }
 </style>
