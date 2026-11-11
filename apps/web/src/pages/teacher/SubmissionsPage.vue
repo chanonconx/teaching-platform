@@ -53,9 +53,9 @@
 
             <template v-if="selected.submission.status !== 'NOT_SUBMITTED'">
               <q-separator />
-              <q-card-section v-if="assignment.type === 'CODE'">
-                <q-btn color="deep-purple" outline icon="code" label="ดูโค้ดและผลตรวจ" :to="{ name: 't-submissions', params: { aid: assignment.id }, query: { student: selected.student.id } }" />
-                <div class="text-caption text-grey q-mt-xs">คะแนนโค้ดถูกบันทึกอัตโนมัติ สามารถปรับได้ด้านล่าง</div>
+              <q-card-section v-if="assignment.type === 'CODE' && assignment.codeProblem?.id">
+                <div class="text-subtitle2 q-mb-sm"><q-icon name="code" /> โค้ดและผลตรวจอัตโนมัติ</div>
+                <CodeSubmissionViewer :problem-id="assignment.codeProblem.id" :student-id="selected.student.id" @scored="load" />
               </q-card-section>
               <q-card-section v-else>
                 <div class="text-caption text-grey">ข้อความ</div>
@@ -63,8 +63,8 @@
                 <div class="text-caption text-grey">ไฟล์</div>
                 <FileList :files="selected.submission.files ?? []" empty-text="ไม่มีไฟล์แนบ" />
               </q-card-section>
-              <q-separator />
-              <q-card-section>
+              <q-separator v-if="assignment.type !== 'CODE'" />
+              <q-card-section v-if="assignment.type !== 'CODE'">
                 <div class="text-subtitle2 q-mb-sm">ให้คะแนน</div>
                 <div class="row q-col-gutter-sm">
                   <q-input class="col-4" v-model.number="grade.score" type="number" outlined dense :label="`คะแนน (เต็ม ${assignment.maxScore})`" :max="assignment.maxScore" min="0" step="0.5" />
@@ -116,6 +116,7 @@ import { fmtDate, fmtScore } from 'src/composables/useFormat';
 import type { Assignment } from 'src/types';
 import StatusChip from 'components/StatusChip.vue';
 import FileList from 'components/FileList.vue';
+import CodeSubmissionViewer from 'components/CodeSubmissionViewer.vue';
 
 type Row = SubmissionRow;
 

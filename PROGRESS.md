@@ -5,8 +5,8 @@
 | --- | --- | --- |
 | M0 | ✅ done | monorepo, docker-compose, prisma, seed, swagger |
 | M1 | ✅ done | auth, classes, members, import, QR join, notifications, realtime gateway, web pages |
-| M2 | 🟨 in progress | assignments / submissions / grading / dashboard / export |
-| M3 | ⬜ | |
+| M2 | ✅ done | assignments / submissions / grading / dashboard / export (api+web, smoke tested) |
+| M3 | 🟨 in progress | code judge: api เขียนแล้ว รอทดสอบ + หน้า web |
 | M4 | ⬜ | |
 | M5 | ⬜ | |
 | M6 | ⬜ | |
