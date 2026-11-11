@@ -369,7 +369,8 @@ model Video {
   class         Class             @relation(fields: [classId], references: [id], onDelete: Cascade)
   title         String
   description   String            @default("")
-  fileId        String
+  fileId        String?
+  youtubeUrl    String?
   durationSec   Float?
   forceComplete Boolean           @default(false)
   resumePolicy  VideoResumePolicy @default(RESUME)

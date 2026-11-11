@@ -1,6 +1,6 @@
 <template>
   <q-dialog :model-value="modelValue" @update:model-value="$emit('update:modelValue', $event)" @show="load">
-    <q-card style="width: 480px; max-width: 95vw; border-radius: 20px" class="text-center overflow-hidden">
+    <q-card style="width: 480px; max-width: 95vw" class="text-center overflow-hidden">
       <!-- Header -->
       <div class="bg-gradient-primary text-white q-pa-lg">
         <div class="text-h6 text-weight-bold">QR Code เข้าร่วมชั้นเรียน</div>

@@ -43,7 +43,7 @@
 
     <!-- Classes Grid -->
     <div v-else class="row q-col-gutter-lg">
-      <div v-for="(c, index) in classes" :key="c.id" class="col-12 col-sm-6 col-md-4">
+      <div v-for="(c, index) in classes" :key="c.id" class="col-12 col-sm-6 col-md-4 col-xl-3">
         <q-card
           class="class-card card-hover cursor-pointer full-height flex column justify-between"
           @click="$router.push({ name: 't-class', params: { id: c.id } })"

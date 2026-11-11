@@ -1,6 +1,6 @@
 <template>
   <q-page class="page-container">
-    <div style="max-width: 880px; margin: 0 auto">
+    <div style="max-width: 1100px; width: 100%; margin: 0 auto">
       <!-- Breadcrumbs -->
       <q-breadcrumbs class="q-mb-md text-caption text-grey-7">
         <template #separator>

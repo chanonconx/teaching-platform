@@ -22,6 +22,32 @@ pnpm dev                                   # api :3000 (/api/docs), web :8081
 ```
 
 ## บันทึกการทำงาน (ใหม่สุดอยู่บน)
+### 2026-11-11 (รอบ 5 - Modern UI Overhaul, YouTube Support, Responsive Fullscreen & Unified 12px Radius)
+- **Modern UI Redesign**:
+  - โหลดฟอนต์ **Prompt** (ภาษาไทย), **Plus Jakarta Sans** (หัวเรื่องสากล), และ **JetBrains Mono** (โค้ด/ตัวเลข)
+  - กำหนดชุดโทนสี SaaS สมัยใหม่: Primary Indigo (`#4F46E5`), Sky (`#0EA5E9`), Slate Dark (`#0F172A`), Emerald (`#10B981`)
+  - อัปเกรด Glassmorphism Header, Gradient Cards, Pastel Status Chips, และโมดอลป๊อปอัปทั้งหมด
+  - แก้ไขปัญหา Layout การจัดหน้าใน `AssignmentFormPage.vue`, `CodeProblemEditor.vue`, และ `QuestionBuilder.vue`
+- **ระบบคลิปวิดีโอรองรับ YouTube (YouTube Support)**:
+  - อัปเดต Prisma schema เพิ่มฟิลด์ `youtubeUrl` และปรับ `fileId` ให้เป็น optional
+  - ปรับปรุง DTOs และ `VideosService` ให้รองรับทั้งการอัปโหลดไฟล์ (MP4/WebM) และแนบลิงก์ YouTube
+  - อาจารย์: มี Segmented Toggle เลือกที่มา, Live Thumbnail Preview ดึงรูปหน้าปก YouTube อัตโนมัติทันที
+  - นิสิต: ติดตั้ง YouTube IFrame Player แบบ Responsive 16:9 ควบคุมด้วย JavaScript API
+  - ระบบติดตามความคืบหน้า: บันทึกตำแหน่งและเปอร์เซ็นต์ทุก 10 วิ, ตรวจจับ Seek Guard (Anti-Cheat) บล็อกการกรอข้ามส่วนที่ยังไม่เคยดูหากเปิด "บังคับดูให้จบ"
+- **ตรวจงานและการบ้าน (SubmissionsPage Overhaul)**:
+  - เพิ่ม 4 KPI Stat Bubble Cards (ยังไม่ส่ง, ส่งแล้ว, ตรวจแล้ว, ส่งคืน)
+  - เพิ่มช่องค้นหาชื่อ/รหัสนิสิต และปรับปรุงการ์ดแสดงผลไฟล์แนบ `FileList.vue` พร้อมไอคอนแยกตามนามสกุล
+  - กล่องให้คะแนนพร้อมคำนวณคะแนนสุทธิหลังหักเปอร์เซ็นต์ส่งช้าแบบ Real-time
+- **Responsive 100% Full-Screen Fluid Width**:
+  - ปลดล็อก `.page-container` จากความกว้างจำกัด 1240px ให้เป็น `width: 100%; max-width: 100%` ขยายเต็มหน้าจอทุกอุปกรณ์
+  - จัดการ Responsive Layout บนจอมือถือ, แท็บเล็ต, และจอ Widescreen
+- **Unified Corner Radius (มาตรฐานมุมโค้ง 12px เท่ากันทั้งหมด)**:
+  - กำหนดตัวแปรระบบ `$generic-border-radius: 12px;` และ `$button-border-radius: 12px;`
+  - บังคับความโค้งมนให้เท่ากันทุกจุด ทั้งตัวเลือก (Selectors), ช่องกรอก (Inputs/Textareas), ปุ่ม (Buttons/Toggles), การ์ด (Cards), หน้าต่างป๊อปอัป (Dialogs), และแถบแจ้งเตือน (Banners)
+- **การทดสอบและการคอมไพล์**:
+  - `pnpm --filter web build` ผ่าน 100% โดยไม่มีข้อผิดพลาด (0 error, 149 JS files, 24 CSS files)
+  - `pnpm --filter api test` ผ่านทั้ง 8 Test Suites (44 Tests) 100%
+
 ### 2026-11-11 (รอบ 4 - แก้ไข Quasar Boot & Dev-SPA Cache)
 - แก้ไข Quasar boot error `[🍍]: "getActivePinia()" was called but there was no active Pinia` โดยสร้าง `apps/web/src/stores/index.ts` สำหรับ init Pinia store ใน SSR/SPA lifecycle และอัปเดต boot files (`socket.ts`, `axios.ts`) ให้อ่าน store instance ที่ส่งเข้ามา
 - แก้ไข 404 client-entry.js error จากค้าง cache เก่าใน `.quasar/dev-spa`

@@ -1,6 +1,6 @@
 <template>
   <q-page class="page-container">
-    <div style="max-width: 960px; margin: 0 auto">
+    <div class="video-container-fluid">
       <q-inner-loading :showing="!data" />
       <template v-if="data">
         <q-breadcrumbs class="q-mb-md text-caption text-grey-7">
@@ -14,7 +14,12 @@
 
         <div class="row items-center justify-between q-mb-sm">
           <div>
-            <div class="text-h5 text-weight-bold text-dark">{{ data.video.title }}</div>
+            <div class="row items-center">
+              <div class="text-h5 text-weight-bold text-dark">{{ data.video.title }}</div>
+              <q-badge v-if="isYouTube" color="red-1" text-color="red-9" class="q-ml-sm badge-pill" style="border: 1px solid rgba(239, 68, 68, 0.3)">
+                <q-icon name="play_arrow" size="12px" class="q-mr-xs" /> YouTube
+              </q-badge>
+            </div>
             <div class="text-caption text-grey-7 q-mt-xs row items-center q-gutter-x-sm">
               <span v-if="data.video.forceComplete" class="text-amber-9 row items-center">
                 <q-icon name="lock" size="14px" class="q-mr-xs" /> บังคับดูให้จบ (ห้ามกรอข้ามส่วนที่ยังไม่ได้ดู)
@@ -30,7 +35,14 @@
         </div>
 
         <q-card class="video-card shadow-1 q-mb-md overflow-hidden">
-          <video ref="videoEl" class="video-js vjs-big-play-centered vjs-fluid" playsinline />
+          <!-- YouTube Player -->
+          <div v-if="isYouTube" class="youtube-player-wrapper">
+            <div id="youtube-player-el" class="youtube-iframe"></div>
+          </div>
+
+          <!-- Video.js Player for MP4/WebM -->
+          <video v-else ref="videoEl" class="video-js vjs-big-play-centered vjs-fluid" playsinline />
+
           <q-card-section class="row items-center q-pa-md bg-white">
             <q-linear-progress :value="(tracker?.progress?.watchedPct ?? 0) / 100" :color="tracker?.progress?.completed ? 'positive' : 'teal'" class="col" size="8px" rounded />
             <div class="q-ml-md text-caption text-weight-bold" :class="tracker?.progress?.completed ? 'text-positive' : 'text-teal-9'">
@@ -56,7 +68,7 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import videojs from 'video.js';
 import type Player from 'video.js/dist/types/player';
 import 'video.js/dist/video-js.css';
@@ -69,20 +81,87 @@ const data = ref<{ url: string; mimeType: string; video: Video; progress: VideoP
 const videoEl = ref<HTMLVideoElement | null>(null);
 const tracker = ref<ReturnType<typeof useVideoTracker> | null>(null);
 let player: Player | null = null;
+let ytInstance: any = null;
+
+const isYouTube = computed(() => {
+  return !!(data.value?.video.youtubeUrl || (data.value?.mimeType && data.value.mimeType.includes('youtube')));
+});
+
+function extractYouTubeId(url?: string | null): string | null {
+  if (!url) return null;
+  const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/);
+  return match && match[1] ? match[1] : null;
+}
+
+function loadYouTubeIframeApi(): Promise<void> {
+  return new Promise((resolve) => {
+    if ((window as any).YT && (window as any).YT.Player) {
+      resolve();
+      return;
+    }
+    const existing = document.getElementById('youtube-iframe-api');
+    if (!existing) {
+      const tag = document.createElement('script');
+      tag.id = 'youtube-iframe-api';
+      tag.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(tag);
+    }
+    const checkInterval = setInterval(() => {
+      if ((window as any).YT && (window as any).YT.Player) {
+        clearInterval(checkInterval);
+        resolve();
+      }
+    }, 100);
+  });
+}
 
 onMounted(async () => {
   data.value = (await videosApi.streamUrl(props.vid)) as any;
   await nextTick();
-  if (!videoEl.value || !data.value) return;
-  player = videojs(videoEl.value, {
-    controls: true,
-    preload: 'metadata',
-    playbackRates: [0.75, 1, 1.25, 1.5, 2],
-    sources: [{ src: data.value.url, type: data.value.mimeType || 'video/mp4' }],
-  });
+  if (!data.value) return;
+
   const t = useVideoTracker(data.value.video, data.value.progress);
-  t.attach(player);
   tracker.value = t;
+
+  if (isYouTube.value) {
+    const ytid = extractYouTubeId(data.value.video.youtubeUrl || data.value.url);
+    if (!ytid) return;
+    await loadYouTubeIframeApi();
+    await nextTick();
+
+    let ytTrackerHandle: { onStateChange: (s: number) => void; stop: () => void } | null = null;
+    ytInstance = new (window as any).YT.Player('youtube-player-el', {
+      width: '100%',
+      height: '100%',
+      videoId: ytid,
+      playerVars: {
+        autoplay: 0,
+        controls: 1,
+        rel: 0,
+        modestbranding: 1,
+        playsinline: 1,
+      },
+      events: {
+        onReady: () => {
+          ytTrackerHandle = t.attachYouTube(ytInstance);
+        },
+        onStateChange: (event: any) => {
+          if (ytTrackerHandle) {
+            ytTrackerHandle.onStateChange(event.data);
+          }
+        },
+      },
+    });
+  } else {
+    if (!videoEl.value) return;
+    player = videojs(videoEl.value, {
+      controls: true,
+      preload: 'metadata',
+      playbackRates: [0.75, 1, 1.25, 1.5, 2],
+      sources: [{ src: data.value.url, type: data.value.mimeType || 'video/mp4' }],
+    });
+    t.attach(player);
+  }
 });
 
 onBeforeUnmount(() => {
@@ -90,3 +169,44 @@ onBeforeUnmount(() => {
   player?.dispose();
 });
 </script>
+
+<style scoped lang="scss">
+.video-container-fluid {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.video-card {
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid rgba(226, 232, 240, 0.8);
+}
+
+.youtube-player-wrapper {
+  position: relative;
+  width: 100%;
+  height: 0;
+  padding-top: 56.25%; /* 16:9 Aspect Ratio */
+  background: #000000;
+  overflow: hidden;
+
+  :deep(iframe),
+  :deep(#youtube-player-el),
+  .youtube-iframe {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    border: none !important;
+    display: block !important;
+  }
+}
+
+.badge-pill {
+  border-radius: 20px;
+  padding: 4px 8px;
+  font-weight: 600;
+}
+</style>

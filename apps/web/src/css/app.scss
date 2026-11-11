@@ -1,6 +1,12 @@
 // Global modern styles
 @use 'sass:color';
 
+$app-radius: 12px;
+
+:root {
+  --app-radius: 12px;
+}
+
 body {
   font-family: 'Prompt', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background-color: #f8fafc;
@@ -13,16 +19,41 @@ code, kbd, samp, pre, .text-mono {
   font-family: 'JetBrains Mono', 'Fira Code', Consolas, Monaco, monospace !important;
 }
 
-// Container with better padding & responsive width
+// Container with better padding & responsive width (Full screen fluid)
 .page-container {
-  max-width: 1240px;
+  width: 100%;
+  max-width: 100%;
+  padding: 20px 28px 48px;
   margin: 0 auto;
-  padding: 24px 20px 48px;
+  box-sizing: border-box;
+
+  @media (max-width: 1024px) {
+    padding: 16px 20px 36px;
+  }
+
+  @media (max-width: 600px) {
+    padding: 12px 12px 24px;
+  }
 }
 
-// Modern Card Styling
-.q-card {
-  border-radius: 16px;
+// Unified Modern Card Styling (12px everywhere)
+.q-card,
+.q-dialog .q-card,
+.form-card,
+.intro-card,
+.review-card,
+.stat-card,
+.stat-bubble-card,
+.class-card,
+.matrix-card,
+.modern-table-card,
+.header-card,
+.video-card,
+.video-row-card,
+.empty-state,
+.empty-box,
+.empty-selection-card {
+  border-radius: var(--app-radius) !important;
   border: 1px solid rgba(226, 232, 240, 0.8);
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.02), 0 4px 16px -2px rgba(15, 23, 42, 0.04);
 }
@@ -36,16 +67,65 @@ code, kbd, samp, pre, .text-mono {
   }
 }
 
-// Buttons & Inputs Styling
-.q-btn {
-  border-radius: 10px;
+// Unified Buttons (12px everywhere, except circular round buttons)
+.q-btn:not(.q-btn--round),
+.q-btn--rectangle {
+  border-radius: var(--app-radius) !important;
   font-weight: 500;
   letter-spacing: 0.01em;
   transition: all 0.2s ease;
 }
 
-.q-field--outlined .q-field__control {
-  border-radius: 10px;
+// Unified Form Inputs, Selectors, Dropdowns & Textareas (12px everywhere)
+.q-field--outlined .q-field__control,
+.q-field--filled .q-field__control,
+.q-field--standard .q-field__control,
+.q-field__control {
+  border-radius: var(--app-radius) !important;
+}
+
+// Select Menu / Dropdown popup
+.q-menu {
+  border-radius: var(--app-radius) !important;
+}
+
+// Segmented Button Toggles, Toggle wrappers, and Tab bars
+.q-btn-toggle,
+.toggle-segmented,
+.source-toggle-wrap,
+.tabs-card,
+.custom-tabs {
+  border-radius: var(--app-radius) !important;
+}
+
+// Banners, Callouts & Setting boxes
+.q-banner,
+.settings-box,
+.grading-box,
+.student-message-box,
+.late-penalty-pill,
+.file-item-card,
+.youtube-preview-card,
+.rounded-borders {
+  border-radius: var(--app-radius) !important;
+}
+
+// Hero banners & Card banners
+.course-hero {
+  border-radius: var(--app-radius) !important;
+}
+
+.card-banner {
+  border-radius: var(--app-radius) var(--app-radius) 0 0 !important;
+}
+
+// Icon bubbles & Small frames
+.icon-bubble,
+.stat-icon-bubble,
+.file-icon-bubble,
+.header-icon-wrap,
+.empty-icon-wrap {
+  border-radius: var(--app-radius) !important;
 }
 
 // Gradients & Visual Helpers
@@ -123,7 +203,7 @@ code, kbd, samp, pre, .text-mono {
 
 // Tables Styling
 .q-table__container {
-  border-radius: 14px;
+  border-radius: var(--app-radius) !important;
   border: 1px solid #e2e8f0;
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.02);
 }

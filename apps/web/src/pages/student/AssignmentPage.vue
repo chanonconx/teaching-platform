@@ -1,6 +1,6 @@
 <template>
   <q-page class="page-container">
-    <div style="max-width: 860px; margin: 0 auto">
+    <div style="max-width: 1100px; width: 100%; margin: 0 auto">
       <q-inner-loading :showing="!a" />
       <template v-if="a">
         <!-- Breadcrumbs -->

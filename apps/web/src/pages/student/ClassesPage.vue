@@ -43,7 +43,7 @@
 
     <!-- Classes Grid -->
     <div v-else class="row q-col-gutter-lg">
-      <div v-for="(c, index) in classes" :key="c.id" class="col-12 col-sm-6 col-md-4">
+      <div v-for="(c, index) in classes" :key="c.id" class="col-12 col-sm-6 col-md-4 col-xl-3">
         <q-card
           class="class-card card-hover full-height flex column justify-between"
           :class="{ 'cursor-pointer': c.memberStatus === 'ACTIVE', 'pending-card': c.memberStatus === 'PENDING' }"

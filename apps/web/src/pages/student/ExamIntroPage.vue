@@ -1,6 +1,6 @@
 <template>
   <q-page class="page-container">
-    <div style="max-width: 720px; margin: 0 auto">
+    <div style="max-width: 900px; width: 100%; margin: 0 auto">
       <q-inner-loading :showing="!exam" />
 
       <q-card v-if="exam" class="intro-card shadow-1 overflow-hidden">

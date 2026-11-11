@@ -41,14 +41,20 @@ export class VideosService {
   // ---------- CRUD ----------
   async create(classId: string, user: JwtUser, dto: CreateVideoDto) {
     const c = await this.classes.assertOwner(classId, user);
-    await this.assertVideoFile(dto.fileId, user.id);
+    if (!dto.fileId && !dto.youtubeUrl) {
+      throw new BadRequestException('กรุณาระบุไฟล์วิดีโอหรือลิงก์ YouTube');
+    }
+    if (dto.fileId) {
+      await this.assertVideoFile(dto.fileId, user.id);
+    }
     const count = await this.prisma.video.count({ where: { classId } });
     const v = await this.prisma.video.create({
       data: {
         classId,
         title: dto.title,
         description: dto.description ?? '',
-        fileId: dto.fileId,
+        fileId: dto.fileId ?? null,
+        youtubeUrl: dto.youtubeUrl ?? null,
         durationSec: dto.durationSec ?? null,
         forceComplete: dto.forceComplete ?? false,
         resumePolicy: dto.resumePolicy ?? VideoResumePolicy.RESUME,
@@ -112,16 +118,31 @@ export class VideosService {
   async streamUrl(id: string, user: JwtUser) {
     const v = await this.getVideoOrThrow(id);
     await this.classes.assertMember(v.classId, user);
-    const f = await this.prisma.storedFile.findUnique({ where: { id: v.fileId } });
-    if (!f) throw new NotFoundException('ไม่พบไฟล์วิดีโอ');
-    const url = await this.storage.presignedGetUrl(f.key, undefined, 4 * 3600);
+    let url: string;
+    let mimeType = 'video/mp4';
+    let sourceType: 'YOUTUBE' | 'FILE' = 'FILE';
+
+    if (v.youtubeUrl) {
+      url = v.youtubeUrl;
+      mimeType = 'video/youtube';
+      sourceType = 'YOUTUBE';
+    } else if (v.fileId) {
+      const f = await this.prisma.storedFile.findUnique({ where: { id: v.fileId } });
+      if (!f) throw new NotFoundException('ไม่พบไฟล์วิดีโอ');
+      url = await this.storage.presignedGetUrl(f.key, undefined, 4 * 3600);
+      mimeType = f.mimeType;
+      sourceType = 'FILE';
+    } else {
+      throw new NotFoundException('ไม่พบแหล่งที่มาของวิดีโอ');
+    }
+
     const progress =
       user.role === Role.STUDENT
         ? await this.prisma.videoProgress.findUnique({
             where: { videoId_studentId: { videoId: id, studentId: user.id } },
           })
         : null;
-    return { url, mimeType: f.mimeType, video: v, progress };
+    return { url, mimeType, sourceType, youtubeUrl: v.youtubeUrl, video: v, progress };
   }
 
   async myProgress(id: string, user: JwtUser) {

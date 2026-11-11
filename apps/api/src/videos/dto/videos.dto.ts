@@ -14,7 +14,8 @@ import {
 export class CreateVideoDto {
   @ApiProperty() @IsString() @MinLength(1) title: string;
   @ApiPropertyOptional() @IsOptional() @IsString() description?: string;
-  @ApiProperty() @IsString() fileId: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() fileId?: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() youtubeUrl?: string;
   @ApiPropertyOptional() @IsOptional() @IsNumber() @Min(0) durationSec?: number;
   @ApiPropertyOptional() @IsOptional() @IsBoolean() forceComplete?: boolean;
   @ApiPropertyOptional({ enum: VideoResumePolicy })
@@ -28,6 +29,7 @@ export class UpdateVideoDto {
   @ApiPropertyOptional() @IsOptional() @IsString() @MinLength(1) title?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() description?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() fileId?: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() youtubeUrl?: string;
   @ApiPropertyOptional() @IsOptional() @IsNumber() @Min(0) durationSec?: number;
   @ApiPropertyOptional() @IsOptional() @IsBoolean() forceComplete?: boolean;
   @ApiPropertyOptional({ enum: VideoResumePolicy })

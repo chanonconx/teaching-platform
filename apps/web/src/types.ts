@@ -239,13 +239,15 @@ export interface Video {
   classId: string;
   title: string;
   description: string;
-  fileId: string;
+  fileId?: string | null;
+  youtubeUrl?: string | null;
   durationSec: number | null;
   forceComplete: boolean;
   resumePolicy: VideoResumePolicy;
   order: number;
   createdAt: string;
   myProgress?: VideoProgress | null;
+  stats?: { viewers: number; completed: number; avgPct: number };
 }
 
 export interface VideoProgress {

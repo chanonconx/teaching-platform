@@ -10,32 +10,73 @@
       <div class="text-h5 q-mb-md">ตรวจข้อสอบ: {{ data.exam.title }}</div>
 
       <div class="row q-col-gutter-md">
+        <!-- รายชื่อผู้ส่งข้อสอบ -->
         <div class="col-12 col-md-4">
-          <q-list bordered separator class="rounded-borders bg-white">
-            <q-item v-for="r in submitted" :key="r.student.id" clickable :active="selected?.studentId === r.student.id" active-class="bg-blue-1" @click="select(r.attempt!.id)">
-              <q-item-section>
-                <q-item-label>{{ r.student.firstName }} {{ r.student.lastName }}</q-item-label>
-                <q-item-label caption>{{ r.student.studentId }} · ครั้งที่ {{ r.attempt!.attemptNo }}</q-item-label>
-              </q-item-section>
-              <q-item-section side>
-                <q-chip dense :color="attemptStatusMeta[r.attempt!.status as AttemptStatus].color" text-color="white">
-                  {{ r.attempt!.status === 'SUBMITTED' ? 'รอตรวจ' : attemptStatusMeta[r.attempt!.status as AttemptStatus].label }} · {{ r.attempt!.totalScore ?? '-' }}
-                </q-chip>
-              </q-item-section>
-            </q-item>
-            <q-item v-if="submitted.length === 0"><q-item-section class="text-grey">ยังไม่มีผู้ส่งข้อสอบ</q-item-section></q-item>
-          </q-list>
+          <q-card class="form-card overflow-hidden shadow-1">
+            <div class="q-pa-sm bg-grey-1 text-subtitle2 text-weight-bold text-dark border-bottom">
+              ผู้ส่งข้อสอบ ({{ submitted.length }} คน)
+            </div>
+            <q-list separator>
+              <q-item
+                v-for="r in submitted"
+                :key="r.student.id"
+                clickable
+                :active="selected?.studentId === r.student.id"
+                active-class="bg-indigo-1"
+                class="q-py-sm"
+                @click="select(r.attempt!.id)"
+              >
+                <q-item-section avatar style="min-width: 36px">
+                  <q-avatar size="30px" class="bg-indigo-1 text-primary text-weight-bold">
+                    {{ (r.student.firstName?.[0] ?? 'น').toUpperCase() }}
+                  </q-avatar>
+                </q-item-section>
+                <q-item-section>
+                  <q-item-label class="text-weight-medium text-dark">{{ r.student.firstName }} {{ r.student.lastName }}</q-item-label>
+                  <q-item-label caption>{{ r.student.studentId }} · ครั้งที่ {{ r.attempt!.attemptNo }}</q-item-label>
+                </q-item-section>
+                <q-item-section side>
+                  <q-chip dense rounded :color="attemptStatusMeta[r.attempt!.status as AttemptStatus].color" text-color="white" class="text-weight-medium">
+                    {{ r.attempt!.status === 'SUBMITTED' ? 'รอตรวจ' : attemptStatusMeta[r.attempt!.status as AttemptStatus].label }} · {{ r.attempt!.totalScore ?? '-' }}
+                  </q-chip>
+                </q-item-section>
+              </q-item>
+              <q-item v-if="submitted.length === 0"><q-item-section class="text-grey text-center q-pa-md">ยังไม่มีผู้ส่งข้อสอบ</q-item-section></q-item>
+            </q-list>
+          </q-card>
         </div>
+
+        <!-- รายละเอียดข้อสอบและการให้คะแนน -->
         <div class="col-12 col-md-8">
           <template v-if="selected">
-            <div class="row items-center q-mb-sm">
-              <div class="text-subtitle1">{{ selected.student?.firstName }} {{ selected.student?.lastName }}</div>
-              <q-space />
-              <div>รวม <b>{{ selected.totalScore ?? '-' }}</b> / {{ data.exam.totalPoints }} (อัตโนมัติ {{ selected.autoScore ?? 0 }} + ตรวจเอง {{ selected.manualScore ?? 0 }})</div>
-            </div>
-            <AttemptReview :attempt="selected" gradable :saving="savingQ" @grade="grade" @view-code="viewCode" />
+            <q-card class="form-card shadow-1 q-mb-md overflow-hidden">
+              <div class="q-pa-md bg-grey-1 row items-center justify-between border-bottom">
+                <div>
+                  <div class="text-subtitle1 text-weight-bold text-dark">
+                    {{ selected.student?.firstName }} {{ selected.student?.lastName }}
+                  </div>
+                  <div class="text-caption text-grey-7">
+                    รหัสนิสิต: {{ selected.student?.studentId }} · ส่งเมื่อ {{ fmtDate(selected.submittedAt) }}
+                  </div>
+                </div>
+                <div class="text-right">
+                  <span class="text-caption text-grey-7">คะแนนรวม: </span>
+                  <span class="text-h6 text-weight-bold text-primary">{{ selected.totalScore ?? '-' }}</span>
+                  <span class="text-caption text-grey"> / {{ data.exam.totalPoints }}</span>
+                  <div class="text-caption text-grey-6" style="font-size: 11px">
+                    (ปรนัย {{ selected.autoScore ?? 0 }} + อัตนัย {{ selected.manualScore ?? 0 }})
+                  </div>
+                </div>
+              </div>
+              <q-card-section class="q-pa-md">
+                <AttemptReview :attempt="selected" gradable :saving="savingQ" @grade="grade" @view-code="viewCode" />
+              </q-card-section>
+            </q-card>
           </template>
-          <div v-else class="text-grey text-center q-pa-lg">เลือกนิสิตจากรายการ</div>
+          <div v-else class="text-grey text-center q-pa-xl form-card bg-white shadow-1">
+            <q-icon name="touch_app" size="36px" color="grey-5" />
+            <div class="text-body2 text-grey-7 q-mt-xs">เลือกนิสิตจากรายการด้านซ้ายเพื่อเริ่มตรวจคำตอบ</div>
+          </div>
         </div>
       </div>
 
@@ -57,7 +98,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useQuasar } from 'quasar';
 import { codeApi, examsApi } from 'src/api';
-import { attemptStatusMeta } from 'src/composables/useFormat';
+import { attemptStatusMeta, fmtDate } from 'src/composables/useFormat';
 import type { AttemptStatus, CodeSubmission, ExamAttempt } from 'src/types';
 import AttemptReview from 'components/AttemptReview.vue';
 import CodeResultsPanel from 'components/CodeResultsPanel.vue';

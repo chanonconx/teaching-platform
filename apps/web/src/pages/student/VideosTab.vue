@@ -25,13 +25,18 @@
         <div class="row items-center q-pa-md justify-between">
           <div class="row items-center col-12 col-md-8 no-wrap">
             <div
-              :class="['icon-bubble q-mr-md flex flex-center', v.myProgress?.completed ? 'bg-green-1 text-positive' : 'bg-teal-1 text-teal-8']"
+              :class="['icon-bubble q-mr-md flex flex-center', v.youtubeUrl ? (v.myProgress?.completed ? 'bg-green-1 text-positive' : 'bg-red-1 text-negative') : (v.myProgress?.completed ? 'bg-green-1 text-positive' : 'bg-teal-1 text-teal-8')]"
             >
-              <q-icon :name="v.myProgress?.completed ? 'check_circle' : 'play_circle'" size="26px" />
+              <q-icon :name="v.myProgress?.completed ? 'check_circle' : (v.youtubeUrl ? 'smart_display' : 'play_circle')" size="26px" />
             </div>
 
             <div class="ellipsis" style="width: 100%">
-              <div class="text-subtitle1 text-weight-bold text-dark ellipsis">{{ v.title }}</div>
+              <div class="row items-center">
+                <span class="text-subtitle1 text-weight-bold text-dark ellipsis">{{ v.title }}</span>
+                <q-badge v-if="v.youtubeUrl" color="red-1" text-color="red-9" class="q-ml-sm badge-pill" style="border: 1px solid rgba(239, 68, 68, 0.3)">
+                  <q-icon name="play_arrow" size="12px" class="q-mr-xs" /> YouTube
+                </q-badge>
+              </div>
               <div class="text-caption text-grey-7 q-mt-xs row items-center q-gutter-x-sm">
                 <span>{{ v.durationSec ? fmtDuration(v.durationSec) + ' นาที' : 'วิดีโอ' }}</span>
                 <span v-if="v.forceComplete">· <span class="text-amber-9">บังคับดูให้จบ</span></span>
@@ -103,5 +108,11 @@ onMounted(async () => {
   background: #ffffff;
   border-radius: 16px;
   border: 1px dashed #cbd5e1;
+}
+
+.badge-pill {
+  border-radius: 20px;
+  padding: 4px 8px;
+  font-weight: 600;
 }
 </style>

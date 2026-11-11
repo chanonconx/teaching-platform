@@ -1,95 +1,199 @@
 <template>
   <div class="q-mt-md">
-    <div class="row items-center q-mb-sm q-gutter-sm">
-      <q-input v-model="filter" dense outlined placeholder="ค้นหาชื่อ / รหัสนิสิต" style="min-width: 220px" clearable>
-        <template #prepend><q-icon name="search" /></template>
-      </q-input>
-      <q-space />
-      <q-btn outline color="primary" icon="upload_file" label="นำเข้า CSV/Excel" @click="importDialog = true" />
-      <q-btn color="primary" icon="person_add" label="เพิ่มนิสิต" unelevated @click="addDialog = true" />
+    <div class="row items-center justify-between q-mb-md">
+      <div>
+        <div class="text-subtitle1 text-weight-bold text-dark">นิสิตในชั้นเรียน ({{ rows.length }})</div>
+        <div class="text-caption text-grey-7">จัดการรายชื่อนิสิต การอนุมัติเข้าห้อง และนำเข้าข้อมูล</div>
+      </div>
+      <div class="row items-center q-gutter-sm">
+        <q-input v-model="filter" dense outlined placeholder="ค้นหาชื่อ / รหัสนิสิต" style="min-width: 220px" class="bg-white" clearable>
+          <template #prepend><q-icon name="search" size="18px" color="grey-6" /></template>
+        </q-input>
+        <q-btn outline color="primary" icon="upload_file" label="นำเข้า CSV/Excel" class="text-weight-bold" unelevated @click="importDialog = true" />
+        <q-btn color="primary" icon="person_add" label="เพิ่มนิสิต" class="text-weight-bold shadow-1" unelevated @click="addDialog = true" />
+      </div>
     </div>
 
-    <q-banner v-if="pending.length" class="bg-orange-1 q-mb-sm" dense>
-      <template #avatar><q-icon name="hourglass_top" color="orange" /></template>
-      มีคำขอเข้าชั้นเรียนรออนุมัติ {{ pending.length }} คน
+    <q-banner v-if="pending.length" class="bg-amber-1 text-amber-10 q-mb-md rounded-borders shadow-1" dense style="border: 1px solid #fde68a; border-radius: 12px">
+      <template #avatar><q-icon name="hourglass_top" color="warning" size="20px" /></template>
+      <div class="row items-center justify-between full-width">
+        <span class="text-weight-medium">มีคำขอเข้าชั้นเรียนรออนุมัติ {{ pending.length }} คน</span>
+      </div>
     </q-banner>
 
-    <q-table flat bordered :rows="rows" :columns="columns" row-key="id" :filter="filter" :loading="loading" :pagination="{ rowsPerPage: 25 }">
-      <template #body-cell-name="p">
-        <q-td :props="p">
-          <div class="row items-center no-wrap">
-            <q-avatar size="30px" class="bg-indigo-1 text-primary text-weight-bold q-mr-sm">
-              {{ (p.row.user.firstName?.[0] ?? 'ส').toUpperCase() }}
-            </q-avatar>
-            <span class="text-weight-medium text-dark">{{ p.value }}</span>
-          </div>
-        </q-td>
-      </template>
-      <template #body-cell-status="p">
-        <q-td :props="p">
-          <q-badge
-            rounded
-            :color="p.value === 'ACTIVE' ? 'green-1' : 'amber-1'"
-            :text-color="p.value === 'ACTIVE' ? 'green-9' : 'amber-9'"
-            class="q-px-sm q-py-xs text-weight-medium"
-            :style="{ border: p.value === 'ACTIVE' ? '1px solid #bbf7d0' : '1px solid #fde68a' }"
-          >
-            <q-icon :name="p.value === 'ACTIVE' ? 'check_circle' : 'hourglass_top'" size="13px" class="q-mr-xs" />
-            {{ p.value === 'ACTIVE' ? 'สมาชิก' : 'รออนุมัติ' }}
-          </q-badge>
-        </q-td>
-      </template>
-      <template #body-cell-actions="p">
-        <q-td :props="p" class="text-right">
-          <q-btn v-if="p.row.status === 'PENDING'" dense unelevated color="positive" size="sm" icon="check" label="อนุมัติ" class="q-mr-xs" @click="approve(p.row)" />
-          <q-btn dense flat color="negative" icon="person_remove" @click="remove(p.row)"><q-tooltip>ลบออกจากชั้นเรียน</q-tooltip></q-btn>
-        </q-td>
-      </template>
-      <template #no-data><div class="full-width text-center text-grey q-pa-md">ยังไม่มีนิสิตในชั้นเรียน</div></template>
-    </q-table>
-
-    <!-- เพิ่มทีละคน -->
-    <q-dialog v-model="addDialog">
-      <q-card style="width: 420px; max-width: 95vw">
-        <q-form @submit="add">
-          <q-card-section class="text-h6">เพิ่มนิสิต</q-card-section>
-          <q-card-section class="q-gutter-sm">
-            <q-input v-model="addForm.studentId" label="รหัสนิสิต" outlined dense />
-            <q-input v-model="addForm.email" label="อีเมล (ถ้ามี)" outlined dense type="email" />
-            <div class="row q-col-gutter-sm">
-              <q-input class="col-6" v-model="addForm.firstName" label="ชื่อ" outlined dense />
-              <q-input class="col-6" v-model="addForm.lastName" label="นามสกุล" outlined dense />
+    <q-card class="modern-table-card shadow-1 overflow-hidden">
+      <q-table
+        flat
+        :rows="rows"
+        :columns="columns"
+        row-key="id"
+        :filter="filter"
+        :loading="loading"
+        :pagination="{ rowsPerPage: 25 }"
+        class="custom-table"
+      >
+        <template #body-cell-name="p">
+          <q-td :props="p">
+            <div class="row items-center no-wrap">
+              <q-avatar size="32px" class="bg-indigo-1 text-primary text-weight-bold q-mr-sm">
+                {{ (p.row.user.firstName?.[0] ?? 'ส').toUpperCase() }}
+              </q-avatar>
+              <div>
+                <div class="text-weight-bold text-dark">{{ p.value }}</div>
+                <div class="text-caption text-grey-6">{{ p.row.user.email }}</div>
+              </div>
             </div>
-            <div class="text-caption text-grey">ถ้านิสิตยังไม่มีบัญชี ระบบจะสร้างให้ โดยรหัสผ่านเริ่มต้นคือรหัสนิสิต</div>
+          </q-td>
+        </template>
+
+        <template #body-cell-status="p">
+          <q-td :props="p">
+            <q-badge
+              rounded
+              :color="p.value === 'ACTIVE' ? 'green-1' : 'amber-1'"
+              :text-color="p.value === 'ACTIVE' ? 'green-9' : 'amber-9'"
+              class="q-px-sm q-py-xs text-weight-bold badge-pill"
+              :style="{ border: p.value === 'ACTIVE' ? '1px solid #bbf7d0' : '1px solid #fde68a' }"
+            >
+              <q-icon :name="p.value === 'ACTIVE' ? 'check_circle' : 'hourglass_top'" size="13px" class="q-mr-xs" />
+              {{ p.value === 'ACTIVE' ? 'สมาชิก' : 'รออนุมัติ' }}
+            </q-badge>
+          </q-td>
+        </template>
+
+        <template #body-cell-actions="p">
+          <q-td :props="p" class="text-right">
+            <q-btn
+              v-if="p.row.status === 'PENDING'"
+              dense
+              unelevated
+              color="positive"
+              size="sm"
+              icon="check"
+              label="อนุมัติ"
+              class="q-mr-xs q-px-sm text-weight-bold"
+              @click="approve(p.row)"
+            />
+            <q-btn flat round dense color="negative" icon="person_remove" @click="remove(p.row)">
+              <q-tooltip>ลบออกจากชั้นเรียน</q-tooltip>
+            </q-btn>
+          </q-td>
+        </template>
+
+        <template #no-data>
+          <div class="full-width text-center text-grey q-pa-xl">
+            <q-icon name="people_outline" size="40px" color="grey-4" />
+            <div class="text-subtitle1 text-grey-7 q-mt-sm">ยังไม่มีนิสิตในชั้นเรียน</div>
+          </div>
+        </template>
+      </q-table>
+    </q-card>
+
+    <!-- Modal: เพิ่มทีละคน -->
+    <q-dialog v-model="addDialog" persistent>
+      <q-card style="width: 440px; max-width: 95vw" class="overflow-hidden">
+        <div class="bg-gradient-primary text-white q-pa-md row items-center">
+          <q-icon name="person_add" size="22px" class="q-mr-sm" />
+          <div class="text-subtitle1 text-weight-bold">เพิ่มนิสิตเข้าชั้นเรียน</div>
+          <q-space />
+          <q-btn icon="close" flat round dense class="text-white" v-close-popup />
+        </div>
+
+        <q-form @submit="add">
+          <q-card-section class="q-pa-lg q-gutter-y-md">
+            <div>
+              <div class="text-caption text-weight-bold text-grey-8 q-mb-xs">รหัสนิสิต</div>
+              <q-input v-model="addForm.studentId" placeholder="เช่น 64010001" outlined dense>
+                <template #prepend><q-icon name="badge" size="18px" color="grey-6" /></template>
+              </q-input>
+            </div>
+
+            <div>
+              <div class="text-caption text-weight-bold text-grey-8 q-mb-xs">อีเมลนิสิต (ถ้ามี)</div>
+              <q-input v-model="addForm.email" placeholder="student@example.com" outlined dense type="email">
+                <template #prepend><q-icon name="email" size="18px" color="grey-6" /></template>
+              </q-input>
+            </div>
+
+            <div class="row q-col-gutter-sm">
+              <div class="col-6">
+                <div class="text-caption text-weight-bold text-grey-8 q-mb-xs">ชื่อ</div>
+                <q-input v-model="addForm.firstName" placeholder="ชื่อจริง" outlined dense />
+              </div>
+              <div class="col-6">
+                <div class="text-caption text-weight-bold text-grey-8 q-mb-xs">นามสกุล</div>
+                <q-input v-model="addForm.lastName" placeholder="นามสกุล" outlined dense />
+              </div>
+            </div>
+
+            <div class="text-caption text-grey-7 bg-grey-1 q-pa-sm" style="border-radius: 8px">
+              <q-icon name="info" size="14px" class="q-mr-xs text-primary" />
+              ถ้านิสิตยังไม่มีบัญชี ระบบจะสร้างบัญชีให้โดยอัตโนมัติ (รหัสผ่านเริ่มต้นคือรหัสนิสิต)
+            </div>
           </q-card-section>
-          <q-card-actions align="right">
-            <q-btn flat label="ยกเลิก" v-close-popup />
-            <q-btn type="submit" color="primary" label="เพิ่ม" unelevated :loading="saving" />
+
+          <q-separator />
+
+          <q-card-actions align="right" class="q-pa-md bg-grey-1">
+            <q-btn flat label="ยกเลิก" color="grey-7" v-close-popup />
+            <q-btn
+              type="submit"
+              color="primary"
+              label="เพิ่มนิสิต"
+              class="text-weight-bold q-px-md shadow-1"
+              unelevated
+              :loading="saving"
+            />
           </q-card-actions>
         </q-form>
       </q-card>
     </q-dialog>
 
-    <!-- นำเข้า -->
-    <q-dialog v-model="importDialog">
-      <q-card style="width: 480px; max-width: 95vw">
-        <q-card-section class="text-h6">นำเข้านิสิตจากไฟล์</q-card-section>
-        <q-card-section>
-          <div class="text-caption q-mb-sm">
-            รองรับ .csv / .xlsx หัวตารางต้องมี <code>studentId</code> หรือ <code>email</code> และมี <code>firstName</code>, <code>lastName</code> ได้
+    <!-- Modal: นำเข้าไฟล์ -->
+    <q-dialog v-model="importDialog" persistent>
+      <q-card style="width: 500px; max-width: 95vw" class="overflow-hidden">
+        <div class="bg-gradient-primary text-white q-pa-md row items-center">
+          <q-icon name="upload_file" size="22px" class="q-mr-sm" />
+          <div class="text-subtitle1 text-weight-bold">นำเข้านิสิตจากไฟล์ (CSV / Excel)</div>
+          <q-space />
+          <q-btn icon="close" flat round dense class="text-white" v-close-popup />
+        </div>
+
+        <q-card-section class="q-pa-lg">
+          <div class="text-caption text-grey-8 q-mb-sm">
+            รองรับไฟล์ <code>.csv</code> และ <code>.xlsx</code> โดยหัวตารางต้องมีคอลัมน์ <code>studentId</code> หรือ <code>email</code> (และมี <code>firstName</code>, <code>lastName</code> ได้)
           </div>
-          <q-file v-model="importFile" outlined dense label="เลือกไฟล์" accept=".csv,.xlsx,.xls" />
+
+          <q-file v-model="importFile" outlined dense label="คลิกเพื่อเลือกไฟล์ CSV หรือ Excel" accept=".csv,.xlsx,.xls">
+            <template #prepend><q-icon name="attach_file" size="18px" color="grey-6" /></template>
+          </q-file>
+
           <div v-if="importResult" class="q-mt-md">
-            <q-banner class="bg-green-1" dense>เพิ่มแล้ว {{ importResult.added }} คน (สร้างบัญชีใหม่ {{ importResult.created }} คน)</q-banner>
-            <q-list v-if="importResult.skipped.length" dense bordered class="q-mt-sm">
-              <q-item-label header>ข้ามแถว {{ importResult.skipped.length }} แถว</q-item-label>
-              <q-item v-for="s in importResult.skipped" :key="s.row"><q-item-section>แถว {{ s.row }}: {{ s.reason }}</q-item-section></q-item>
+            <q-banner class="bg-green-1 text-positive rounded-borders q-pa-sm" dense style="border: 1px solid #bbf7d0">
+              เพิ่มแล้ว {{ importResult.added }} คน (สร้างบัญชีใหม่ {{ importResult.created }} คน)
+            </q-banner>
+            <q-list v-if="importResult.skipped.length" dense bordered class="q-mt-sm rounded-borders">
+              <q-item-label header class="text-weight-bold text-negative">ข้ามรายการ {{ importResult.skipped.length }} แถว</q-item-label>
+              <q-item v-for="s in importResult.skipped" :key="s.row">
+                <q-item-section class="text-caption">แถว {{ s.row }}: {{ s.reason }}</q-item-section>
+              </q-item>
             </q-list>
           </div>
         </q-card-section>
-        <q-card-actions align="right">
-          <q-btn flat label="ปิด" v-close-popup />
-          <q-btn color="primary" label="นำเข้า" unelevated :disable="!importFile" :loading="saving" @click="doImport" />
+
+        <q-separator />
+
+        <q-card-actions align="right" class="q-pa-md bg-grey-1">
+          <q-btn flat label="ปิด" color="grey-7" v-close-popup />
+          <q-btn
+            color="primary"
+            label="เริ่มนำเข้า"
+            class="text-weight-bold q-px-md shadow-1"
+            unelevated
+            :disable="!importFile"
+            :loading="saving"
+            @click="doImport"
+          />
         </q-card-actions>
       </q-card>
     </q-dialog>
@@ -120,8 +224,7 @@ const pending = computed(() => rows.value.filter((r) => r.status === 'PENDING'))
 const columns = [
   { name: 'studentId', label: 'รหัสนิสิต', field: (r: ClassMember) => r.user.studentId ?? '-', align: 'left' as const, sortable: true },
   { name: 'name', label: 'ชื่อ-นามสกุล', field: (r: ClassMember) => `${r.user.firstName} ${r.user.lastName}`, align: 'left' as const, sortable: true },
-  { name: 'email', label: 'อีเมล', field: (r: ClassMember) => r.user.email, align: 'left' as const },
-  { name: 'status', label: 'สถานะ', field: 'status', align: 'left' as const, sortable: true },
+  { name: 'status', label: 'สถานะ', field: 'status', align: 'center' as const, sortable: true },
   { name: 'actions', label: '', field: 'id', align: 'right' as const },
 ];
 
@@ -186,3 +289,17 @@ function remove(m: ClassMember) {
 
 onMounted(load);
 </script>
+
+<style scoped lang="scss">
+.modern-table-card {
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+}
+
+.badge-pill {
+  border-radius: 20px;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+</style>

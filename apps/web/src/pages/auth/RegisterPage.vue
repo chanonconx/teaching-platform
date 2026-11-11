@@ -158,7 +158,7 @@ async function submit() {
 }
 
 .auth-card {
-  border-radius: 20px;
+  border-radius: var(--app-radius);
   background: #ffffff;
   border: 1px solid rgba(226, 232, 240, 0.9);
   box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.08), 0 20px 25px -5px rgba(15, 23, 42, 0.04);
@@ -167,11 +167,11 @@ async function submit() {
 .brand-logo-wrap {
   width: 56px;
   height: 56px;
-  border-radius: 16px;
+  border-radius: var(--app-radius);
 }
 
 .role-toggle {
-  border-radius: 12px;
+  border-radius: var(--app-radius);
   overflow: hidden;
   padding: 3px;
   background-color: #f1f5f9;
@@ -179,6 +179,6 @@ async function submit() {
 
 .btn-auth {
   font-size: 15px;
-  border-radius: 12px;
+  border-radius: var(--app-radius);
 }
 </style>
