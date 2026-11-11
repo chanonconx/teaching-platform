@@ -22,6 +22,11 @@ pnpm dev                                   # api :3000 (/api/docs), web :8081
 ```
 
 ## บันทึกการทำงาน (ใหม่สุดอยู่บน)
+### 2026-11-11 (รอบ 4 - แก้ไข Quasar Boot & Dev-SPA Cache)
+- แก้ไข Quasar boot error `[🍍]: "getActivePinia()" was called but there was no active Pinia` โดยสร้าง `apps/web/src/stores/index.ts` สำหรับ init Pinia store ใน SSR/SPA lifecycle และอัปเดต boot files (`socket.ts`, `axios.ts`) ให้อ่าน store instance ที่ส่งเข้ามา
+- แก้ไข 404 client-entry.js error จากค้าง cache เก่าใน `.quasar/dev-spa`
+- ตรวจสอบความพร้อมของ API (Port 3000) และ Quasar Web (Port 8081) ตอบกลับ HTTP 200 OK ทั้งคู่ พร้อมใช้งาน
+
 ### 2026-11-11 (รอบ 3 - สรุปความเรียบร้อย M0 ถึง M6)
 - เชื่อมโยงและแก้ไข Dependency Injection ระหว่าง AssignmentsModule, ClassesModule, FilesModule
 - เพิ่มชุดทดสอบ Unit Tests ครอบคลุมกฎคะแนนส่งช้า (Rule 8.3) และ Dashboard สถิติ (avg, submitRate, distribution)
