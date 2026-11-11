@@ -519,10 +519,34 @@ onMounted(load);
   padding: 20px;
 }
 
+@media (max-width: 600px) {
+  .card-header-panel,
+  .card-search-wrap,
+  .card-body-section {
+    padding: 12px 14px !important;
+  }
+
+  .stat-card-inner {
+    padding: 10px 12px !important;
+  }
+
+  .stat-icon-bubble {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    margin-right: 8px !important;
+  }
+}
+
 .student-scroll-list {
   padding: 16px 20px 20px;
   max-height: 600px;
   overflow-y: auto;
+
+  @media (max-width: 768px) {
+    max-height: 250px !important;
+    padding: 10px 14px 14px !important;
+  }
 }
 
 .student-item {

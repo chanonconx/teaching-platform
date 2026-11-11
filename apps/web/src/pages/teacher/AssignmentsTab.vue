@@ -1,6 +1,6 @@
 <template>
   <div class="q-mt-md">
-    <div class="row items-center justify-between q-mb-md">
+    <div class="row items-center justify-between q-col-gutter-sm q-mb-md">
       <div>
         <div class="text-subtitle1 text-weight-bold text-dark">งานและแบบฝึกหัด ({{ rows.length }})</div>
         <div class="text-caption text-grey-7">มอบหมายงาน ตรวจการส่ง และให้คะแนนนักศึกษา</div>
@@ -29,7 +29,7 @@
         class="assignment-row-card card-hover cursor-pointer"
         @click="$router.push({ name: 't-submissions', params: { aid: a.id } })"
       >
-        <div class="row items-center q-pa-md justify-between">
+        <div class="row items-center q-pa-md justify-between q-col-gutter-sm">
           <div class="row items-center col-12 col-md-8 no-wrap">
             <div
               :class="['icon-bubble q-mr-md flex flex-center', a.type === 'CODE' ? 'bg-purple-1 text-accent' : 'bg-indigo-1 text-primary']"
@@ -37,15 +37,15 @@
               <q-icon :name="a.type === 'CODE' ? 'code' : 'assignment'" size="24px" />
             </div>
 
-            <div class="ellipsis">
-              <div class="row items-center">
+            <div class="ellipsis col">
+              <div class="row items-center no-wrap ellipsis">
                 <span class="text-subtitle1 text-weight-bold text-dark ellipsis">{{ a.title }}</span>
                 <q-badge v-if="!a.published" color="grey-5" class="q-ml-sm badge-pill">ร่าง</q-badge>
                 <q-badge v-if="a.type === 'CODE'" color="purple-1" text-color="purple-9" class="q-ml-xs badge-pill">
                   เขียนโค้ด (Judge0)
                 </q-badge>
               </div>
-              <div class="text-caption text-grey-7 q-mt-xs row items-center q-gutter-x-sm">
+              <div class="text-caption text-grey-7 q-mt-xs row items-center q-gutter-x-sm wrap">
                 <span><q-icon name="event" size="14px" class="q-mr-xs" /> กำหนดส่ง {{ fmtDate(a.dueAt) }}</span>
                 <span>·</span>
                 <span>เต็ม {{ a.maxScore }} คะแนน</span>
@@ -56,17 +56,19 @@
             </div>
           </div>
 
-          <div class="col-12 col-md-4 row items-center justify-end q-mt-sm-none q-gutter-x-sm">
-            <q-chip dense rounded color="indigo-1" text-color="primary" class="text-weight-bold q-px-sm">
+          <div class="col-12 col-md-4 row items-center justify-between justify-md-end q-mt-xs q-mt-md-none q-gutter-x-sm">
+            <q-chip dense rounded color="indigo-1" text-color="primary" class="text-weight-bold q-px-sm" style="margin: 0">
               <q-icon name="send" size="14px" class="q-mr-xs" />
               ส่งแล้ว {{ a._count?.submissions ?? 0 }} คน
             </q-chip>
-            <q-btn flat round dense icon="edit" color="grey-7" :to="{ name: 't-assignment-edit', params: { aid: a.id } }" @click.stop>
-              <q-tooltip>แก้ไขงาน</q-tooltip>
-            </q-btn>
-            <q-btn flat round dense icon="delete" color="negative" @click.stop.prevent="remove(a)">
-              <q-tooltip>ลบงาน</q-tooltip>
-            </q-btn>
+            <div class="row items-center no-wrap">
+              <q-btn flat round dense icon="edit" color="grey-7" :to="{ name: 't-assignment-edit', params: { aid: a.id } }" @click.stop>
+                <q-tooltip>แก้ไขงาน</q-tooltip>
+              </q-btn>
+              <q-btn flat round dense icon="delete" color="negative" @click.stop.prevent="remove(a)">
+                <q-tooltip>ลบงาน</q-tooltip>
+              </q-btn>
+            </div>
           </div>
         </div>
       </q-card>

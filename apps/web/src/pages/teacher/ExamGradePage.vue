@@ -160,10 +160,22 @@ onMounted(load);
   padding: 20px;
 }
 
+@media (max-width: 600px) {
+  .card-header-panel,
+  .card-body-section {
+    padding: 12px 14px !important;
+  }
+}
+
 .student-scroll-list {
   padding: 16px 20px 20px;
   max-height: 600px;
   overflow-y: auto;
+
+  @media (max-width: 768px) {
+    max-height: 250px !important;
+    padding: 10px 14px 14px !important;
+  }
 }
 
 .student-item {

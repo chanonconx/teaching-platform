@@ -1,6 +1,6 @@
 <template>
   <div class="q-mt-md">
-    <div class="row items-center justify-between q-mb-md">
+    <div class="row items-center justify-between q-col-gutter-sm q-mb-md">
       <div>
         <div class="text-subtitle1 text-weight-bold text-dark">วิดีโอและคลิปสื่อการสอน ({{ rows.length }})</div>
         <div class="text-caption text-grey-7">อัปโหลดไฟล์วิดีโอ หรือแนบลิงก์ YouTube พร้อมระบบติดตามการรับชม</div>
@@ -29,14 +29,14 @@
         class="video-row-card card-hover cursor-pointer"
         @click="openProgress(v)"
       >
-        <div class="row items-center q-pa-md justify-between">
+        <div class="row items-center q-pa-md justify-between q-col-gutter-sm">
           <div class="row items-center col-12 col-md-8 no-wrap">
             <div :class="['icon-bubble q-mr-md flex flex-center', v.youtubeUrl ? 'bg-red-1 text-negative' : 'bg-teal-1 text-teal-8']">
               <q-icon :name="v.youtubeUrl ? 'smart_display' : 'movie'" size="26px" />
             </div>
 
-            <div class="ellipsis">
-              <div class="row items-center">
+            <div class="ellipsis col">
+              <div class="row items-center no-wrap ellipsis">
                 <span class="text-subtitle1 text-weight-bold text-dark ellipsis">{{ v.title }}</span>
                 <q-badge v-if="v.youtubeUrl" color="red-1" text-color="red-9" class="q-ml-sm badge-pill" style="border: 1px solid rgba(239, 68, 68, 0.3)">
                   <q-icon name="play_arrow" size="12px" class="q-mr-xs" /> YouTube
@@ -45,7 +45,7 @@
                   ไฟล์วิดีโอ
                 </q-badge>
               </div>
-              <div class="text-caption text-grey-7 q-mt-xs row items-center q-gutter-x-sm">
+              <div class="text-caption text-grey-7 q-mt-xs row items-center q-gutter-x-sm wrap">
                 <span>
                   <q-icon name="schedule" size="14px" class="q-mr-xs" />
                   {{ v.durationSec ? fmtDuration(v.durationSec) + ' นาที' : 'ไม่ระบุความยาว' }}
@@ -60,16 +60,18 @@
             </div>
           </div>
 
-          <div class="col-12 col-md-4 row items-center justify-end q-mt-sm-none q-gutter-x-sm">
-            <q-chip dense rounded color="teal-1" text-color="teal-9" class="text-weight-bold q-px-sm">
+          <div class="col-12 col-md-4 row items-center justify-between justify-md-end q-mt-xs q-mt-md-none q-gutter-x-sm">
+            <q-chip dense rounded color="teal-1" text-color="teal-9" class="text-weight-bold q-px-sm" style="margin: 0">
               ดูแล้ว {{ v.stats?.viewers ?? 0 }} คน · จบ {{ v.stats?.completed ?? 0 }} คน ({{ v.stats?.avgPct ?? 0 }}%)
             </q-chip>
-            <q-btn flat round dense icon="edit" color="grey-7" @click.stop="openForm(v)">
-              <q-tooltip>แก้ไขข้อมูลคลิป</q-tooltip>
-            </q-btn>
-            <q-btn flat round dense icon="delete" color="negative" @click.stop="remove(v)">
-              <q-tooltip>ลบคลิป</q-tooltip>
-            </q-btn>
+            <div class="row items-center no-wrap">
+              <q-btn flat round dense icon="edit" color="grey-7" @click.stop="openForm(v)">
+                <q-tooltip>แก้ไขข้อมูลคลิป</q-tooltip>
+              </q-btn>
+              <q-btn flat round dense icon="delete" color="negative" @click.stop="remove(v)">
+                <q-tooltip>ลบคลิป</q-tooltip>
+              </q-btn>
+            </div>
           </div>
         </div>
       </q-card>

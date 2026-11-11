@@ -279,7 +279,7 @@ onMounted(async () => {
 
 .chart-card,
 .matrix-card {
-  border-radius: 16px;
+  border-radius: var(--radius-card, 12px);
   background: #ffffff;
   border: 1px solid rgba(226, 232, 240, 0.9);
 }

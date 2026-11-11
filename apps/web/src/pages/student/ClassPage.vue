@@ -3,14 +3,14 @@
     <q-inner-loading :showing="!cls" />
     <template v-if="cls">
       <!-- Course Hero Banner -->
-      <div class="course-hero q-pa-lg q-mb-md text-white shadow-2">
+      <div class="course-hero q-pa-md q-pa-sm-lg q-mb-md text-white shadow-2">
         <div class="row items-center justify-between">
           <div>
-            <div class="row items-center q-gutter-x-sm q-mb-xs">
+            <div class="row items-center q-gutter-x-sm q-gutter-y-xs q-mb-xs wrap">
               <span class="hero-chip">{{ cls.courseCode }}</span>
               <span class="hero-chip">ภาคเรียนที่ {{ cls.semester }}/{{ cls.academicYear }}</span>
             </div>
-            <div class="text-h4 text-weight-bold q-mt-sm">{{ cls.name }}</div>
+            <div class="text-h5 text-sm-h4 text-weight-bold q-mt-sm">{{ cls.name }}</div>
             <div class="text-body2 text-teal-1 q-mt-xs">
               อาจารย์ผู้สอน: {{ cls.owner?.firstName }} {{ cls.owner?.lastName }} ({{ cls.owner?.email }})
             </div>
@@ -18,7 +18,7 @@
         </div>
       </div>
 
-      <!-- Modern Tabs Bar -->
+      <!-- Modern Tabs Bar (Mobile friendly with smooth horizontal swipe) -->
       <div class="tabs-card q-pa-xs q-mb-md">
         <q-tabs
           v-model="tab"
@@ -28,6 +28,10 @@
           indicator-color="transparent"
           active-class="tab-active-student"
           class="custom-tabs text-grey-8"
+          outside-arrows
+          mobile-arrows
+          inline-label
+          no-caps
         >
           <q-tab name="assignments" icon="assignment" label="การบ้านและงาน" />
           <q-tab name="exams" icon="quiz" label="แบบทดสอบ / สอบ" />
@@ -98,6 +102,8 @@ onMounted(load);
   background: #ffffff;
   border-radius: var(--radius-card, 12px);
   border: 1px solid rgba(226, 232, 240, 0.9);
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 .custom-tabs :deep(.q-tab) {
@@ -107,6 +113,8 @@ onMounted(load);
   font-weight: 500;
   transition: all 0.2s ease;
   overflow: hidden;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 :deep(.tab-active-student) {

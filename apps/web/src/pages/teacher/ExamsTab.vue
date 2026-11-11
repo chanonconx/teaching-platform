@@ -1,6 +1,6 @@
 <template>
   <div class="q-mt-md">
-    <div class="row items-center justify-between q-mb-md">
+    <div class="row items-center justify-between q-col-gutter-sm q-mb-md">
       <div>
         <div class="text-subtitle1 text-weight-bold text-dark">ชุดแบบทดสอบและข้อสอบ ({{ rows.length }})</div>
         <div class="text-caption text-grey-7">สร้างข้อสอบ 5 รูปแบบ ตรวจข้อสอบ และติดตาม Live Monitor ป้องกันทุจริต</div>
@@ -29,7 +29,7 @@
         class="exam-row-card card-hover cursor-pointer"
         @click="$router.push({ name: 't-exam-monitor', params: { eid: e.id } })"
       >
-        <div class="row items-center q-pa-md justify-between">
+        <div class="row items-center q-pa-md justify-between q-col-gutter-sm">
           <div class="row items-center col-12 col-md-8 no-wrap">
             <div
               :class="['icon-bubble q-mr-md flex flex-center', e.antiCheat ? 'bg-red-1 text-negative' : 'bg-indigo-1 text-primary']"
@@ -37,15 +37,15 @@
               <q-icon :name="e.antiCheat ? 'security' : 'quiz'" size="24px" />
             </div>
 
-            <div class="ellipsis">
-              <div class="row items-center">
+            <div class="ellipsis col">
+              <div class="row items-center no-wrap ellipsis">
                 <span class="text-subtitle1 text-weight-bold text-dark ellipsis">{{ e.title }}</span>
                 <q-badge v-if="!e.published" color="grey-5" class="q-ml-sm badge-pill">ร่าง</q-badge>
                 <q-badge v-if="e.antiCheat" color="red-1" text-color="red-9" class="q-ml-xs badge-pill" style="border: 1px solid rgba(239, 68, 68, 0.3)">
                   <q-icon name="shield" size="12px" class="q-mr-xs" /> Anti-Cheat
                 </q-badge>
               </div>
-              <div class="text-caption text-grey-7 q-mt-xs row items-center q-gutter-x-sm">
+              <div class="text-caption text-grey-7 q-mt-xs row items-center q-gutter-x-sm wrap">
                 <span>{{ e._count?.questions ?? 0 }} ข้อ</span>
                 <span>·</span>
                 <span>เต็ม {{ e.totalPoints }} คะแนน</span>
@@ -57,20 +57,22 @@
             </div>
           </div>
 
-          <div class="col-12 col-md-4 row items-center justify-end q-mt-sm-none q-gutter-x-sm">
-            <q-chip dense rounded color="indigo-1" text-color="primary" class="text-weight-bold q-px-sm">
+          <div class="col-12 col-md-4 row items-center justify-between justify-md-end q-mt-xs q-mt-md-none q-gutter-x-sm">
+            <q-chip dense rounded color="indigo-1" text-color="primary" class="text-weight-bold q-px-sm" style="margin: 0">
               <q-icon name="people" size="14px" class="q-mr-xs" />
               สอบแล้ว {{ e._count?.attempts ?? 0 }} คน
             </q-chip>
-            <q-btn flat round dense icon="grading" color="teal-8" :to="{ name: 't-exam-grade', params: { eid: e.id } }" @click.stop>
-              <q-tooltip>ตรวจข้อเขียน / อัตนัย</q-tooltip>
-            </q-btn>
-            <q-btn flat round dense icon="edit" color="grey-7" :to="{ name: 't-exam-edit', params: { eid: e.id } }" @click.stop>
-              <q-tooltip>แก้ไขชุดข้อสอบ</q-tooltip>
-            </q-btn>
-            <q-btn flat round dense icon="delete" color="negative" @click.stop.prevent="remove(e)">
-              <q-tooltip>ลบข้อสอบ</q-tooltip>
-            </q-btn>
+            <div class="row items-center no-wrap">
+              <q-btn flat round dense icon="grading" color="teal-8" :to="{ name: 't-exam-grade', params: { eid: e.id } }" @click.stop>
+                <q-tooltip>ตรวจข้อเขียน / อัตนัย</q-tooltip>
+              </q-btn>
+              <q-btn flat round dense icon="edit" color="grey-7" :to="{ name: 't-exam-edit', params: { eid: e.id } }" @click.stop>
+                <q-tooltip>แก้ไขชุดข้อสอบ</q-tooltip>
+              </q-btn>
+              <q-btn flat round dense icon="delete" color="negative" @click.stop.prevent="remove(e)">
+                <q-tooltip>ลบข้อสอบ</q-tooltip>
+              </q-btn>
+            </div>
           </div>
         </div>
       </q-card>

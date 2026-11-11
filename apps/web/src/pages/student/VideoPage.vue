@@ -14,13 +14,13 @@
 
         <div class="row items-center justify-between q-mb-sm">
           <div>
-            <div class="row items-center">
+            <div class="row items-center wrap">
               <div class="text-h5 text-weight-bold text-dark">{{ data.video.title }}</div>
               <q-badge v-if="isYouTube" color="red-1" text-color="red-9" class="q-ml-sm badge-pill" style="border: 1px solid rgba(239, 68, 68, 0.3)">
                 <q-icon name="play_arrow" size="12px" class="q-mr-xs" /> YouTube
               </q-badge>
             </div>
-            <div class="text-caption text-grey-7 q-mt-xs row items-center q-gutter-x-sm">
+            <div class="text-caption text-grey-7 q-mt-xs row items-center q-gutter-x-sm wrap">
               <span v-if="data.video.forceComplete" class="text-amber-9 row items-center">
                 <q-icon name="lock" size="14px" class="q-mr-xs" /> บังคับดูให้จบ (ห้ามกรอข้ามส่วนที่ยังไม่ได้ดู)
               </span>

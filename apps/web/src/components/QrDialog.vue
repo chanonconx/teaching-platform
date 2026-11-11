@@ -84,7 +84,7 @@ async function copy() {
 .qr-frame {
   width: 250px;
   background: #ffffff;
-  border-radius: 16px;
+  border-radius: var(--radius-card, 12px);
   border: 1px solid #e2e8f0;
 }
 

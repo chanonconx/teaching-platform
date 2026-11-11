@@ -3,7 +3,7 @@
     <q-badge v-if="notif.unreadCount > 0" color="red" floating rounded>
       {{ notif.unreadCount > 99 ? '99+' : notif.unreadCount }}
     </q-badge>
-    <q-menu anchor="bottom right" self="top right" :offset="[0, 10]" class="shadow-4" style="border-radius: 16px; overflow: hidden">
+    <q-menu anchor="bottom right" self="top right" :offset="[0, 10]" class="shadow-4" style="border-radius: var(--radius-card, 12px); overflow: hidden">
       <div style="min-width: 320px; max-width: 380px">
         <div class="row items-center q-pa-md bg-grey-1">
           <div class="text-subtitle2 text-weight-bold text-dark q-pl-xs">การแจ้งเตือน</div>
