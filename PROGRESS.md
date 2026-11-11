@@ -7,8 +7,8 @@
 | M1 | ✅ done | auth, classes, members, import, QR join, notifications, realtime gateway, web pages |
 | M2 | ✅ done | assignments / submissions / grading / dashboard / export (api+web, smoke tested) |
 | M3 | ✅ done | code judge api+web ทดสอบผ่านใน JUDGE0_MOCK; ยังไม่ได้ทดสอบกับ Judge0 จริง (image กำลัง pull / ต้องใช้ VPS) |
-| M4 | 🟨 in progress | exams + anti-cheat |
-| M5 | ⬜ | |
+| M4 | ✅ done | exams + anti-cheat api+web; smoke/socket/watchdog tests ผ่าน |
+| M5 | 🟨 in progress | videos + progress tracking |
 | M6 | ⬜ | |
 
 ## วิธีรัน (dev)
