@@ -3,30 +3,40 @@
 ## สถานะ Milestone
 | M | สถานะ | หมายเหตุ |
 | --- | --- | --- |
-| M0 | ✅ done | Scaffold monorepo, docker-compose, NestJS, Quasar, Prisma, MinIO/RustFS |
-| M1 | ✅ done | Auth (JWT/refresh), ชั้นเรียน (CRUD, 6-char code, QR data URL), สมาชิก & CSV/XLSX import, เข้าร่วมชั้นเรียน (direct/approval), Notifications, Realtime gateway, unit tests |
-| M2 | 🟨 in progress | ระบบสั่งงาน/ส่งงาน, ตรวจงาน, Dashboard ตารางและสถิติ, Export Excel |
+| M0 | ✅ done | monorepo, docker-compose, prisma, seed, swagger |
+| M1 | ✅ done | auth, classes, members, import, QR join, notifications, realtime gateway, web pages |
+| M2 | 🟨 in progress | assignments / submissions / grading / dashboard / export |
 | M3 | ⬜ | |
 | M4 | ⬜ | |
 | M5 | ⬜ | |
 | M6 | ⬜ | |
 
+## วิธีรัน (dev)
+```
+docker compose up -d postgres redis s3     # Judge0: docker compose --profile judge0 up -d
+cp .env.example apps/api/.env
+pnpm install
+pnpm --filter api exec prisma migrate dev
+pnpm --filter api exec prisma db seed      # teacher@test.com / password, s1..s5@test.com / password, class code DEMO42
+pnpm dev                                   # api :3000 (/api/docs), web :8080
+```
+
 ## บันทึกการทำงาน (ใหม่สุดอยู่บน)
-### 2026-11-11
-- M1 เสร็จสมบูรณ์:
-  - แก้ไข dependency `@quasar/app-vite` เป็น 2.1.0 เพื่อรองรับ Node v22.11 บน Windows
-  - ติดตั้ง `@rolldown/binding-win32-x64-msvc` และ `@eslint/js`
-  - สร้างคอมโพเนนต์ `ClassFormDialog.vue` และ `NotificationsMenu.vue`
-  - สร้างชุดทดสอบ Vitest ใน `apps/web/test/auth.spec.ts`
-  - เพิ่มชุดทดสอบ Join Flow ใน `apps/api/src/classes/classes.service.spec.ts`
-  - ทดสอบ `pnpm lint` และ `pnpm test` ผ่าน 100% ทั้ง api และ web
-  - ยืนยันการรัน DB migration และ Seed ข้อมูลเริ่มต้นใน PostgreSQL สำเร็จ
-- เริ่มต้น M2: วางแผนพัฒนาระบบ Assignment, Submission, Dashboard และ Excel Export
+### 2026-11-11 (รอบ 2)
+- M1 เสร็จ: web (Quasar) login/register/join/QR/students tab, API tests 14 ผ่าน, vitest 3 ผ่าน, vue-tsc 0 error
+- เริ่ม M2: AssignmentsModule, DashboardModule
+
+### 2026-11-11 (รอบ 1)
+- สร้างโครง monorepo, docker-compose, แผน, API M0+M1, smoke test ผ่าน (login → create class → QR → join → import CSV)
+- ปัญหาที่เจอและแก้แล้ว: ดิสก์เต็ม (ลบ Docker vhdx/npm cache), MinIO image ดึงไม่ได้ (เปลี่ยนเป็น RustFS), bcrypt native build ไม่ผ่านใน pnpm 10 (เปลี่ยนเป็น bcryptjs), port 5432 ถูกใช้ (ย้ายเป็น 5433)
 
 ## Decisions เพิ่มเติม (นอกเหนือจาก PROJECT_PLAN ข้อ 11)
-- 2026-11-11: Judge0 ใน docker-compose อยู่ใต้ profile `judge0` (รัน `docker compose --profile judge0 up -d`) เพื่อให้ dev ที่ไม่มี cgroup v1 รัน postgres/redis/minio ได้ก่อน
-- 2026-11-11: Quasar dev server ใช้ port 8080 (WEB_URL=http://localhost:8080) เพราะ 9000 ชนกับ MinIO
-- 2026-11-11: ตรึง `@quasar/app-vite` เป็นเวอร์ชัน 2.1.0 เนื่องจาก 2.6.2 ตรวจสอบ Node 22.22+ ไม่ตรงกับสภาพแวดล้อมจริง
+- 2026-11-11: Judge0 ใน docker-compose อยู่ใต้ profile `judge0` (รัน `docker compose --profile judge0 up -d`) เพื่อให้ dev ที่ไม่มี cgroup v1 รัน postgres/redis/s3 ได้ก่อน
+- 2026-11-11: Quasar dev server ใช้ port 8080 (WEB_URL=http://localhost:8080) เพราะ 9000 ชนกับ S3
+- 2026-11-11: Object storage ใช้ **RustFS** (`rustfs/rustfs`) แทน MinIO เพราะ image `minio/minio` ไม่สามารถ pull ได้แล้ว; API ใช้ AWS S3 SDK จึงสลับกลับเป็น MinIO/S3 จริงได้โดยเปลี่ยน env เท่านั้น
+- 2026-11-11: ใช้ `bcryptjs` แทน `bcrypt` (ไม่ต้อง build native)
+- 2026-11-11: Postgres map ออก host port **5433** (เครื่อง dev มี process ค้างบน 5432)
+- 2026-11-11: Socket.IO namespace `/ws` และ Quasar dev proxy `/ws` → api
 
 ## ความต่างจากเอกสารเสนอโครงงาน
-- (ว่าง)
+- File Storage: เอกสารระบุ MinIO → ใช้ RustFS (S3-compatible) ใน dev ด้วยเหตุผลข้างต้น ฟังก์ชันเท่ากัน

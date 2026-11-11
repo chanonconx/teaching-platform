@@ -1,7 +1,18 @@
 <template>
-  <q-banner class="bg-grey-2 q-mt-md">ส่วนนี้อยู่ระหว่างพัฒนา (milestone ถัดไป)</q-banner>
+  <div class="q-mt-md">
+    <q-inner-loading :showing="!data" />
+    <StudentProgressView v-if="data" :data="data" :class-id="classId" />
+  </div>
 </template>
 
 <script setup lang="ts">
-defineProps<{ classId: string }>();
+import { onMounted, ref } from 'vue';
+import { classesApi } from 'src/api';
+import StudentProgressView from 'components/StudentProgressView.vue';
+
+const props = defineProps<{ classId: string }>();
+const data = ref<any>(null);
+onMounted(async () => {
+  data.value = await classesApi.me(props.classId);
+});
 </script>

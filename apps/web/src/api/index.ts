@@ -12,6 +12,7 @@ import type {
   StoredFile,
   Submission,
   TestCase,
+  User,
   Video,
   VideoProgress,
 } from 'src/types';
@@ -27,16 +28,16 @@ export const classesApi = {
   resetCode: (id: string) => d<ClassItem>(api.post(`/classes/${id}/reset-code`)),
   qr: (id: string) => d<{ joinUrl: string; dataUrl: string; joinCode: string }>(api.get(`/classes/${id}/qr`)),
   members: (id: string) => d<ClassMember[]>(api.get(`/classes/${id}/members`)),
-  addMember: (
-    id: string,
-    body: {
+    addMember: (
+      id: string,
+      body: {
       email?: string | undefined;
       studentId?: string | undefined;
       firstName?: string | undefined;
       lastName?: string | undefined;
     },
-  ) =>
-    d<{ member: ClassMember; created: boolean }>(api.post(`/classes/${id}/members`, body)),
+    ) =>
+d<{ member: ClassMember; created: boolean }>(api.post(`/classes/${id}/members`, body)),
   importMembers: (id: string, file: File) => {
     const fd = new FormData();
     fd.append('file', file);
@@ -44,12 +45,12 @@ export const classesApi = {
       api.post(`/classes/${id}/members/import`, fd),
     );
   },
-  removeMember: (id: string, userId: string) => d(api.delete(`/classes/${id}/members/${userId}`)),
-  approveMember: (id: string, userId: string) => d<ClassMember>(api.patch(`/classes/${id}/members/${userId}/approve`)),
-  joinInfo: (classId: string) => d<ClassItem>(api.get(`/classes/join/${classId}`)),
-  join: (classId: string, code: string) =>
-    d<{ status: 'ACTIVE' | 'PENDING'; class: { id: string; name: string } }>(api.post('/classes/join', { classId, code })),
-  me: (id: string) => d<any>(api.get(`/classes/${id}/me`)),
+    removeMember: (id: string, userId: string) => d(api.delete(`/classes/${id}/members/${userId}`)),
+      approveMember: (id: string, userId: string) => d<ClassMember>(api.patch(`/classes/${id}/members/${userId}/approve`)),
+        joinInfo: (classId: string) => d<ClassItem>(api.get(`/classes/join/${classId}`)),
+          join: (classId: string, code: string) =>
+            d<{ status: 'ACTIVE' | 'PENDING'; class: { id: string; name: string } }>(api.post('/classes/join', { classId, code })),
+            me: (id: string) => d<any>(api.get(`/classes/${id}/me`)),
 };
 
 export const filesApi = {
@@ -74,13 +75,23 @@ export const assignmentsApi = {
   remove: (id: string) => d(api.delete(`/assignments/${id}`)),
   submit: (id: string, body: { text: string; fileIds: string[] }) => d<Submission>(api.put(`/assignments/${id}/submission`, body)),
   mySubmission: (id: string) => d<Submission | null>(api.get(`/assignments/${id}/submission`)),
-  submissions: (id: string) => d<Submission[]>(api.get(`/assignments/${id}/submissions`)),
+  submissions: (id: string) => d<SubmissionRow[]>(api.get(`/assignments/${id}/submissions`)),
   grade: (submissionId: string, body: { score: number; feedback?: string }) =>
     d<Submission>(api.patch(`/submissions/${submissionId}/grade`, body)),
   returnSubmission: (submissionId: string, feedback?: string) =>
     d<Submission>(api.post(`/submissions/${submissionId}/return`, { feedback })),
-  byStudent: (classId: string, studentId: string) => d<Submission[]>(api.get(`/classes/${classId}/students/${studentId}/submissions`)),
+  byStudent: (classId: string, studentId: string) =>
+    d<StudentAssignmentRow[]>(api.get(`/classes/${classId}/students/${studentId}/submissions`)),
 };
+export type SubmissionCell = Partial<Submission> & { status: Submission['status'] };
+export interface SubmissionRow {
+  student: User;
+  submission: SubmissionCell;
+}
+export interface StudentAssignmentRow {
+  assignment: Assignment;
+  submission: SubmissionCell;
+}
 
 export const codeApi = {
   upsertProblem: (assignmentId: string, body: Partial<CodeProblem> & { testCases: TestCase[] }) =>
