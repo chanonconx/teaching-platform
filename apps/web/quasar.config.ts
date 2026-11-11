@@ -20,11 +20,12 @@ export default defineConfig(() => {
     },
 
     devServer: {
-      port: 8080,
+      port: 8081,
       open: false,
       proxy: {
         '/api': { target: 'http://localhost:3000', changeOrigin: true },
-        '/ws': { target: 'http://localhost:3000', ws: true, changeOrigin: true },
+        // Socket.IO ใช้ path /socket.io เสมอ (namespace /ws อยู่ใน payload)
+        '/socket.io': { target: 'http://localhost:3000', ws: true, changeOrigin: true },
       },
     },
 

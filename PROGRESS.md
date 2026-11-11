@@ -8,8 +8,8 @@
 | M2 | ✅ done | assignments / submissions / grading / dashboard / export (api+web, smoke tested) |
 | M3 | ✅ done | code judge api+web ทดสอบผ่านใน JUDGE0_MOCK; ยังไม่ได้ทดสอบกับ Judge0 จริง (image กำลัง pull / ต้องใช้ VPS) |
 | M4 | ✅ done | exams + anti-cheat api+web; smoke/socket/watchdog tests ผ่าน |
-| M5 | 🟨 in progress | videos + progress tracking |
-| M6 | ⬜ | |
+| M5 | ✅ done | videos api+web (upload, 3 settings, progress tracking, teacher table) smoke ผ่าน |
+| M6 | 🟨 in progress | e2e test, Dockerfiles, prod compose, docs, demo seed |
 
 ## วิธีรัน (dev)
 ```
@@ -32,11 +32,11 @@ pnpm dev                                   # api :3000 (/api/docs), web :8080
 
 ## Decisions เพิ่มเติม (นอกเหนือจาก PROJECT_PLAN ข้อ 11)
 - 2026-11-11: Judge0 ใน docker-compose อยู่ใต้ profile `judge0` (รัน `docker compose --profile judge0 up -d`) เพื่อให้ dev ที่ไม่มี cgroup v1 รัน postgres/redis/s3 ได้ก่อน
-- 2026-11-11: Quasar dev server ใช้ port 8080 (WEB_URL=http://localhost:8080) เพราะ 9000 ชนกับ S3
+- 2026-11-11: Quasar dev server ใช้ port 8081 (WEB_URL=http://localhost:8081) เพราะ 9000 ชนกับ S3 และ 8080 มี process อื่นของเครื่อง dev ใช้อยู่
 - 2026-11-11: Object storage ใช้ **RustFS** (`rustfs/rustfs`) แทน MinIO เพราะ image `minio/minio` ไม่สามารถ pull ได้แล้ว; API ใช้ AWS S3 SDK จึงสลับกลับเป็น MinIO/S3 จริงได้โดยเปลี่ยน env เท่านั้น
 - 2026-11-11: ใช้ `bcryptjs` แทน `bcrypt` (ไม่ต้อง build native)
 - 2026-11-11: Postgres map ออก host port **5433** (เครื่อง dev มี process ค้างบน 5432)
-- 2026-11-11: Socket.IO namespace `/ws` และ Quasar dev proxy `/ws` → api
+- 2026-11-11: Socket.IO namespace `/ws` (path มาตรฐาน `/socket.io`) และ Quasar dev proxy `/api`, `/socket.io` → api
 
 ## ความต่างจากเอกสารเสนอโครงงาน
 - File Storage: เอกสารระบุ MinIO → ใช้ RustFS (S3-compatible) ใน dev ด้วยเหตุผลข้างต้น ฟังก์ชันเท่ากัน

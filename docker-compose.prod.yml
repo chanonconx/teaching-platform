@@ -1,0 +1,92 @@
+# Production / demo deployment (VPS). ใช้: docker compose -f docker-compose.prod.yml up -d --build
+# ตั้งค่าใน .env.prod (คัดลอกจาก .env.example) แล้วรันด้วย --env-file .env.prod
+services:
+  web:
+    build: { context: ., dockerfile: apps/web/Dockerfile }
+    ports: ["80:80"]
+    depends_on: [api]
+    restart: unless-stopped
+
+  api:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    environment:
+      DATABASE_URL: postgresql://app:${POSTGRES_PASSWORD:-app}@postgres:5432/teaching
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-change-me}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-change-me-too}
+      JWT_ACCESS_TTL: 15m
+      JWT_REFRESH_TTL: 7d
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      S3_ENDPOINT: http://s3:9000
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-minioadmin}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-minioadmin}
+      S3_BUCKET: teaching
+      S3_REGION: us-east-1
+      S3_PUBLIC_ENDPOINT: ${S3_PUBLIC_ENDPOINT:-}
+      JUDGE0_URL: http://judge0:2358
+      JUDGE0_MOCK: ${JUDGE0_MOCK:-false}
+      WEB_URL: ${WEB_URL:-http://localhost}
+      PORT: 3000
+      MAX_UPLOAD_MB: 500
+    depends_on: [postgres, redis, s3]
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}
+      POSTGRES_DB: teaching
+    volumes: [pgdata:/var/lib/postgresql/data]
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+  s3:
+    image: rustfs/rustfs:latest
+    environment:
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY:-minioadmin}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_KEY:-minioadmin}
+    # เปิด 9000 ออกภายนอกเพราะ presigned URL ให้เบราว์เซอร์โหลดไฟล์ตรงจาก S3
+    ports: ["9000:9000"]
+    volumes: [s3data:/data]
+    restart: unless-stopped
+
+  judge0:
+    image: judge0/judge0:1.13.1
+    privileged: true
+    environment:
+      REDIS_HOST: judge0-redis
+      POSTGRES_HOST: judge0-db
+      POSTGRES_DB: judge0
+      POSTGRES_USER: judge0
+      POSTGRES_PASSWORD: judge0
+    depends_on: [judge0-db, judge0-redis]
+    restart: unless-stopped
+  judge0-workers:
+    image: judge0/judge0:1.13.1
+    command: ["./scripts/workers"]
+    privileged: true
+    environment:
+      REDIS_HOST: judge0-redis
+      POSTGRES_HOST: judge0-db
+      POSTGRES_DB: judge0
+      POSTGRES_USER: judge0
+      POSTGRES_PASSWORD: judge0
+    depends_on: [judge0-db, judge0-redis]
+    restart: unless-stopped
+  judge0-db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: judge0, POSTGRES_PASSWORD: judge0, POSTGRES_DB: judge0 }
+    volumes: [judge0db:/var/lib/postgresql/data]
+    restart: unless-stopped
+  judge0-redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  s3data:
+  judge0db:

@@ -16,19 +16,24 @@ import { extname } from 'path';
 export class StorageService implements OnModuleInit {
   private readonly logger = new Logger(StorageService.name);
   private client: S3Client;
+  /** client สำหรับสร้าง presigned URL ที่เบราว์เซอร์เข้าถึงได้ (ต่างจาก endpoint ภายใน docker network) */
+  private publicClient: S3Client;
   private bucket: string;
 
   constructor(private cfg: ConfigService) {
     this.bucket = cfg.get<string>('S3_BUCKET') ?? 'teaching';
-    this.client = new S3Client({
-      endpoint: cfg.get<string>('S3_ENDPOINT'),
+    const base = {
       region: cfg.get<string>('S3_REGION') ?? 'us-east-1',
       forcePathStyle: true,
       credentials: {
         accessKeyId: cfg.get<string>('S3_ACCESS_KEY')!,
         secretAccessKey: cfg.get<string>('S3_SECRET_KEY')!,
       },
-    });
+    };
+    const endpoint = cfg.get<string>('S3_ENDPOINT');
+    const publicEndpoint = cfg.get<string>('S3_PUBLIC_ENDPOINT') || endpoint;
+    this.client = new S3Client({ ...base, endpoint });
+    this.publicClient = publicEndpoint === endpoint ? this.client : new S3Client({ ...base, endpoint: publicEndpoint });
   }
 
   async onModuleInit() {
@@ -39,9 +44,7 @@ export class StorageService implements OnModuleInit {
         await this.client.send(new CreateBucketCommand({ Bucket: this.bucket }));
         this.logger.log(`created bucket ${this.bucket}`);
       } catch (e: any) {
-        this.logger.warn(
-          `cannot reach MinIO (${e?.message}); file features will fail until it is up`,
-        );
+        this.logger.warn(`cannot reach S3 (${e?.message}); file features will fail until it is up`);
       }
     }
   }
@@ -66,7 +69,7 @@ export class StorageService implements OnModuleInit {
         ? { ResponseContentDisposition: `inline; filename*=UTF-8''${encodeURIComponent(filename)}` }
         : {}),
     });
-    return getSignedUrl(this.client, cmd, { expiresIn: expiresSec });
+    return getSignedUrl(this.publicClient, cmd, { expiresIn: expiresSec });
   }
 
   async remove(key: string) {

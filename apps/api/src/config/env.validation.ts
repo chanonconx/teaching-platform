@@ -11,6 +11,7 @@ export const envValidationSchema = Joi.object({
   S3_ENDPOINT: Joi.string().required(),
   S3_ACCESS_KEY: Joi.string().required(),
   S3_SECRET_KEY: Joi.string().required(),
+  S3_PUBLIC_ENDPOINT: Joi.string().allow('').optional(),
   S3_BUCKET: Joi.string().default('teaching'),
   S3_REGION: Joi.string().default('us-east-1'),
   JUDGE0_URL: Joi.string().default('http://localhost:2358'),
