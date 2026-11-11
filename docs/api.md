@@ -172,3 +172,4 @@
 - **GET /api/classes/:id/dashboard/students/:studentId:** รายงานผลการเรียนและความก้าวหน้ารายบุคคล
 - **GET /api/classes/:id/dashboard/export:** ดาวน์โหลดไฟล์ Excel (.xlsx) สรุปคะแนนงาน ข้อสอบ และการดูวิดีโอ
 - **GET /api/classes/:id/me:** นิสิตดูสรุปคะแนนและความก้าวหน้าของตนเองในชั้นเรียน
+
