@@ -260,7 +260,7 @@ async function save() {
       ...form,
       dueAt: form.dueAt ? new Date(form.dueAt).toISOString() : null,
       attachmentIds: attachments.value.map((f) => f.id),
-      codeProblem: form.type === 'CODE' ? codeProblem.value : undefined,
+      codeProblem: form.type === 'CODE' ? (codeProblem.value as any) : null,
     };
     if (isEdit.value) {
       await assignmentsApi.update(props.aid!, payload);

@@ -153,7 +153,7 @@ async function load() {
   a.value = await assignmentsApi.get(props.aid);
   sub.value = a.value.mySubmission ?? null;
   text.value = sub.value?.text ?? '';
-  files.value = sub.value?.attachments ?? [];
+  files.value = sub.value?.files ?? [];
 }
 
 async function submit() {
@@ -161,7 +161,7 @@ async function submit() {
   try {
     sub.value = await assignmentsApi.submit(props.aid, {
       text: text.value,
-      attachmentIds: files.value.map((f) => f.id),
+      fileIds: files.value.map((f) => f.id),
     });
     $q.notify({ type: 'positive', message: 'ส่งงานสำเร็จแล้ว' });
     await load();
