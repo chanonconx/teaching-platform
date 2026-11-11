@@ -142,7 +142,8 @@ export const videosApi = {
   saveProgress: (id: string, body: { position: number; duration: number }) =>
     d<VideoProgress>(api.put(`/videos/${id}/progress`, body)),
   exit: (id: string) => d<VideoProgress>(api.post(`/videos/${id}/progress/exit`)),
-  allProgress: (id: string) => d<VideoProgress[]>(api.get(`/videos/${id}/progress/all`)),
+  allProgress: (id: string) =>
+    d<{ video: Video; rows: { student: User; progress: VideoProgress | null }[] }>(api.get(`/videos/${id}/progress/all`)),
 };
 
 export const dashboardApi = {
