@@ -29,7 +29,7 @@ const meta = computed(() => statusMap[props.status] ?? statusMap.NOT_SUBMITTED);
   align-items: center;
   gap: 5px;
   padding: 3px 10px;
-  border-radius: 9999px;
+  border-radius: var(--radius-badge, 8px);
   font-size: 12px;
   font-weight: 500;
   line-height: 1.2;

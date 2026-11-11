@@ -466,13 +466,13 @@ onMounted(load);
 <style scoped lang="scss">
 .header-card {
   background: #ffffff;
-  border-radius: 16px;
+  border-radius: var(--radius-card);
   border: 1px solid rgba(226, 232, 240, 0.9);
 }
 
 .stat-bubble-card {
   background: #ffffff;
-  border-radius: 16px;
+  border-radius: var(--radius-card);
   border: 1px solid rgba(226, 232, 240, 0.9);
   transition: transform 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
 
@@ -485,7 +485,7 @@ onMounted(load);
 .stat-icon-bubble {
   width: 48px;
   height: 48px;
-  border-radius: 14px;
+  border-radius: var(--radius-control);
   flex-shrink: 0;
 }
 
@@ -493,7 +493,7 @@ onMounted(load);
 .review-card,
 .empty-selection-card {
   background: #ffffff;
-  border-radius: 16px;
+  border-radius: var(--radius-card);
   border: 1px solid rgba(226, 232, 240, 0.9);
 }
 
@@ -503,7 +503,7 @@ onMounted(load);
 }
 
 .student-item {
-  border-radius: 10px;
+  border-radius: var(--radius-control);
   transition: all 0.15s ease-in-out;
   border: 1px solid transparent;
 
@@ -524,29 +524,29 @@ onMounted(load);
 .student-message-box {
   background: #f8fafc;
   border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
 }
 
 .grading-box {
   background: #ffffff;
   border: 1px solid #e2e8f0;
-  border-radius: 14px;
+  border-radius: var(--radius-control);
 }
 
 .late-penalty-pill {
   background: #fef3c7;
   border: 1px solid #fde68a;
-  border-radius: 8px;
+  border-radius: var(--radius-badge);
 }
 
 .toggle-segmented {
   background: #f1f5f9;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   padding: 2px;
 }
 
 .badge-pill {
-  border-radius: 20px;
+  border-radius: var(--radius-badge);
   font-weight: 600;
 }
 

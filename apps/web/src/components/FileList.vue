@@ -79,7 +79,7 @@ async function open(f: StoredFile) {
 <style scoped lang="scss">
 .file-item-card {
   background: #ffffff;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   border: 1px solid rgba(226, 232, 240, 0.9);
   transition: all 0.15s ease-in-out;
   cursor: pointer;
@@ -94,7 +94,7 @@ async function open(f: StoredFile) {
 .file-icon-bubble {
   width: 40px;
   height: 40px;
-  border-radius: 10px;
+  border-radius: var(--radius-badge);
   flex-shrink: 0;
 }
 

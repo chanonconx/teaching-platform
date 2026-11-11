@@ -1,10 +1,18 @@
 // Global modern styles
 @use 'sass:color';
 
-$app-radius: 12px;
+// Nested Pro Design System Radius
+// - Cards & Modals: 16px (Outer boundary)
+// - Inputs, Selectors & Buttons: 10px (Inner controls, looks natural and proportional)
+// - Badges & Chips: 8px (Modern square-pill)
+$radius-card: 16px;
+$radius-control: 10px;
+$radius-badge: 8px;
 
 :root {
-  --app-radius: 12px;
+  --radius-card: 16px;
+  --radius-control: 10px;
+  --radius-badge: 8px;
 }
 
 body {
@@ -36,7 +44,7 @@ code, kbd, samp, pre, .text-mono {
   }
 }
 
-// Unified Modern Card Styling (12px everywhere)
+// 1. Outer Cards & Modals (16px)
 .q-card,
 .q-dialog .q-card,
 .form-card,
@@ -52,10 +60,15 @@ code, kbd, samp, pre, .text-mono {
 .video-row-card,
 .empty-state,
 .empty-box,
-.empty-selection-card {
-  border-radius: var(--app-radius) !important;
+.empty-selection-card,
+.course-hero {
+  border-radius: var(--radius-card) !important;
   border: 1px solid rgba(226, 232, 240, 0.8);
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.02), 0 4px 16px -2px rgba(15, 23, 42, 0.04);
+}
+
+.card-banner {
+  border-radius: var(--radius-card) var(--radius-card) 0 0 !important;
 }
 
 .card-hover {
@@ -67,65 +80,61 @@ code, kbd, samp, pre, .text-mono {
   }
 }
 
-// Unified Buttons (12px everywhere, except circular round buttons)
+// 2. Buttons, Inputs, Selectors & Controls (10px)
 .q-btn:not(.q-btn--round),
 .q-btn--rectangle {
-  border-radius: var(--app-radius) !important;
+  border-radius: var(--radius-control) !important;
   font-weight: 500;
   letter-spacing: 0.01em;
   transition: all 0.2s ease;
 }
 
-// Unified Form Inputs, Selectors, Dropdowns & Textareas (12px everywhere)
 .q-field--outlined .q-field__control,
 .q-field--filled .q-field__control,
 .q-field--standard .q-field__control,
 .q-field__control {
-  border-radius: var(--app-radius) !important;
+  border-radius: var(--radius-control) !important;
 }
 
-// Select Menu / Dropdown popup
 .q-menu {
-  border-radius: var(--app-radius) !important;
+  border-radius: var(--radius-control) !important;
 }
 
-// Segmented Button Toggles, Toggle wrappers, and Tab bars
 .q-btn-toggle,
 .toggle-segmented,
 .source-toggle-wrap,
 .tabs-card,
-.custom-tabs {
-  border-radius: var(--app-radius) !important;
+.custom-tabs,
+.custom-tabs :deep(.q-tab) {
+  border-radius: var(--radius-control) !important;
 }
 
-// Banners, Callouts & Setting boxes
-.q-banner,
-.settings-box,
-.grading-box,
-.student-message-box,
-.late-penalty-pill,
+// 3. Inner List Items, Message Boxes, Banners & File Cards (10px)
+.student-item,
 .file-item-card,
+.student-message-box,
+.grading-box,
+.settings-box,
+.late-penalty-pill,
+.q-banner,
 .youtube-preview-card,
 .rounded-borders {
-  border-radius: var(--app-radius) !important;
+  border-radius: var(--radius-control) !important;
 }
 
-// Hero banners & Card banners
-.course-hero {
-  border-radius: var(--app-radius) !important;
-}
-
-.card-banner {
-  border-radius: var(--app-radius) var(--app-radius) 0 0 !important;
-}
-
-// Icon bubbles & Small frames
 .icon-bubble,
 .stat-icon-bubble,
 .file-icon-bubble,
 .header-icon-wrap,
 .empty-icon-wrap {
-  border-radius: var(--app-radius) !important;
+  border-radius: var(--radius-control) !important;
+}
+
+// 4. Badges & Status Chips (8px Modern Square-Pill)
+.badge-pill,
+.status-pill,
+.status-chip {
+  border-radius: var(--radius-badge) !important;
 }
 
 // Gradients & Visual Helpers
