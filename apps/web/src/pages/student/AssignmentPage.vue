@@ -16,11 +16,11 @@
         <!-- Assignment Header Card -->
         <q-card class="form-card shadow-1 q-mb-md overflow-hidden">
           <div class="q-pa-lg">
-            <div class="row items-center justify-between q-mb-xs">
+            <div class="row items-center justify-between q-mb-xs" style="gap: 12px">
               <div class="text-h5 text-weight-bold text-dark">{{ a.title }}</div>
               <StatusChip :status="sub?.status ?? 'NOT_SUBMITTED'" />
             </div>
-            <div class="text-caption text-grey-7 row items-center q-gutter-x-sm q-mt-xs">
+            <div class="text-caption text-grey-7 row items-center q-gutter-x-sm q-mt-xs wrap">
               <span><q-icon name="event" size="14px" class="q-mr-xs" /> กำหนดส่ง {{ fmtDate(a.dueAt) }}</span>
               <span>·</span>
               <span>คะแนนเต็ม {{ a.maxScore }} คะแนน</span>
@@ -111,7 +111,7 @@
           <q-card-actions v-if="canEdit" align="right" class="q-pa-md bg-grey-1">
             <q-btn
               unelevated
-              class="bg-gradient-teal text-white text-weight-bold q-px-xl shadow-1"
+              class="bg-gradient-teal text-white text-weight-bold q-px-xl shadow-1 full-width-xs"
               icon="send"
               :label="sub?.status && sub.status !== 'NOT_SUBMITTED' ? 'ส่งงานใหม่อีกครั้ง' : 'ส่งงาน'"
               :loading="saving"
@@ -177,7 +177,7 @@ onMounted(load);
 
 <style scoped lang="scss">
 .form-card {
-  border-radius: 20px;
+  border-radius: var(--radius-card, 12px);
   background: #ffffff;
   border: 1px solid rgba(226, 232, 240, 0.9);
 }

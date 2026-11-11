@@ -160,6 +160,49 @@
         </div>
 
         <q-card-section class="q-pa-lg">
+          <!-- Template Download Box -->
+          <div class="template-download-box q-pa-md q-mb-md bg-indigo-1 rounded-borders border-indigo">
+            <div class="row items-center justify-between wrap" style="gap: 8px">
+              <div>
+                <div class="text-subtitle2 text-weight-bold text-primary row items-center">
+                  <q-icon name="file_download" size="18px" class="q-mr-xs" />
+                  ดาวน์โหลดไฟล์แม่แบบ (Template)
+                </div>
+                <div class="text-caption text-grey-7 q-mt-xs">
+                  ใช้ไฟล์ตัวอย่างนี้เพื่อกรอกข้อมูลให้ถูกต้องตามโครงสร้าง
+                </div>
+              </div>
+              <div class="row items-center q-gutter-xs">
+                <q-btn
+                  outline
+                  dense
+                  no-caps
+                  color="primary"
+                  icon="description"
+                  label="Excel (.xlsx)"
+                  class="text-weight-bold q-px-sm"
+                  :loading="downloadingXlsx"
+                  @click="downloadTemplate('xlsx')"
+                >
+                  <q-tooltip>ดาวน์โหลด Template รูปแบบ Excel (.xlsx)</q-tooltip>
+                </q-btn>
+                <q-btn
+                  outline
+                  dense
+                  no-caps
+                  color="teal-8"
+                  icon="text_snippet"
+                  label="CSV (.csv)"
+                  class="text-weight-bold q-px-sm"
+                  :loading="downloadingCsv"
+                  @click="downloadTemplate('csv')"
+                >
+                  <q-tooltip>ดาวน์โหลด Template รูปแบบ CSV (.csv)</q-tooltip>
+                </q-btn>
+              </div>
+            </div>
+          </div>
+
           <div class="text-caption text-grey-8 q-mb-sm">
             รองรับไฟล์ <code>.csv</code> และ <code>.xlsx</code> โดยหัวตารางต้องมีคอลัมน์ <code>studentId</code> หรือ <code>email</code> (และมี <code>firstName</code>, <code>lastName</code> ได้)
           </div>
@@ -217,7 +260,57 @@ const importDialog = ref(false);
 const saving = ref(false);
 const importFile = ref<File | null>(null);
 const importResult = ref<{ created: number; added: number; skipped: { row: number; reason: string }[] } | null>(null);
+const downloadingXlsx = ref(false);
+const downloadingCsv = ref(false);
 const addForm = reactive({ studentId: '', email: '', firstName: '', lastName: '' });
+
+async function downloadTemplate(format: 'xlsx' | 'csv') {
+  if (format === 'xlsx') downloadingXlsx.value = true;
+  else downloadingCsv.value = true;
+
+  try {
+    const res = await classesApi.downloadTemplate(format);
+    const blob = new Blob([res.data], {
+      type:
+        format === 'xlsx'
+          ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+          : 'text/csv;charset=utf-8;',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `student_import_template.${format}`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    $q.notify({ type: 'positive', message: `ดาวน์โหลด Template (${format.toUpperCase()}) สำเร็จ` });
+  } catch {
+    // Client-side fallback if backend endpoint had any issue
+    if (format === 'csv') {
+      const csv =
+        '\uFEFFstudentId,firstName,lastName,email\n' +
+        '65010001,สมชาย,ใจดี,somchai.j@university.ac.th\n' +
+        '65010002,กานต์,ขยัน,karn.k@university.ac.th\n' +
+        '65010003,วิภา,รักเรียน,wipha.r@university.ac.th\n';
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'student_import_template.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      $q.notify({ type: 'positive', message: 'ดาวน์โหลด Template (CSV) สำเร็จ' });
+    } else {
+      $q.notify({ type: 'negative', message: 'ไม่สามารถดาวน์โหลด Template ได้' });
+    }
+  } finally {
+    downloadingXlsx.value = false;
+    downloadingCsv.value = false;
+  }
+}
 
 const pending = computed(() => rows.value.filter((r) => r.status === 'PENDING'));
 
@@ -292,13 +385,21 @@ onMounted(load);
 
 <style scoped lang="scss">
 .modern-table-card {
-  border-radius: 16px;
+  border-radius: var(--radius-card, 12px);
   background: #ffffff;
   border: 1px solid rgba(226, 232, 240, 0.9);
 }
 
+.template-download-box {
+  border-radius: var(--radius-control, 12px);
+}
+
+.border-indigo {
+  border: 1px solid #c7d2fe !important;
+}
+
 .badge-pill {
-  border-radius: 20px;
+  border-radius: var(--radius-badge, 10px);
   padding: 4px 10px;
   font-size: 12px;
 }

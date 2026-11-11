@@ -201,15 +201,70 @@ export class ClassesService {
     return result;
   }
 
+  async getStudentImportTemplate(format: 'xlsx' | 'csv' = 'xlsx') {
+    if (format === 'csv') {
+      const csvContent =
+        '\uFEFFstudentId,firstName,lastName,email\n' +
+        '65010001,สมชาย,ใจดี,somchai.j@university.ac.th\n' +
+        '65010002,กานต์,ขยัน,karn.k@university.ac.th\n' +
+        '65010003,วิภา,รักเรียน,wipha.r@university.ac.th\n';
+      return {
+        buffer: Buffer.from(csvContent, 'utf-8'),
+        filename: 'student_import_template.csv',
+        mime: 'text/csv; charset=utf-8',
+      };
+    }
+
+    const wb = new ExcelJS.Workbook();
+    wb.creator = 'Teaching Platform';
+    const ws = wb.addWorksheet('รายชื่อนิสิต (Students)');
+
+    ws.columns = [
+      { header: 'studentId', key: 'studentId', width: 22 },
+      { header: 'firstName', key: 'firstName', width: 20 },
+      { header: 'lastName', key: 'lastName', width: 20 },
+      { header: 'email', key: 'email', width: 34 },
+    ];
+
+    const headerRow = ws.getRow(1);
+    headerRow.height = 28;
+    headerRow.font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 11 };
+    headerRow.fill = {
+      type: 'pattern',
+      pattern: 'solid',
+      fgColor: { argb: 'FF4F46E5' },
+    };
+    headerRow.alignment = { vertical: 'middle', horizontal: 'center' };
+
+    ws.addRow({ studentId: '65010001', firstName: 'สมชาย', lastName: 'ใจดี', email: 'somchai.j@university.ac.th' });
+    ws.addRow({ studentId: '65010002', firstName: 'กานต์', lastName: 'ขยัน', email: 'karn.k@university.ac.th' });
+    ws.addRow({ studentId: '65010003', firstName: 'วิภา', lastName: 'รักเรียน', email: 'wipha.r@university.ac.th' });
+
+    for (let r = 2; r <= 4; r++) {
+      const row = ws.getRow(r);
+      row.height = 22;
+      row.alignment = { vertical: 'middle' };
+    }
+
+    ws.getColumn(1).alignment = { vertical: 'middle', horizontal: 'center' };
+
+    const buf = await wb.xlsx.writeBuffer();
+    return {
+      buffer: Buffer.from(buf),
+      filename: 'student_import_template.xlsx',
+      mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    };
+  }
+
   private normalizeHeader(h: string): keyof ImportedStudent | null {
     const k = h
       .trim()
       .toLowerCase()
-      .replace(/[\s_-]/g, '');
-    if (['studentid', 'รหัสนิสิต', 'รหัสนักศึกษา', 'id'].includes(k)) return 'studentId';
-    if (['email', 'อีเมล'].includes(k)) return 'email';
-    if (['firstname', 'ชื่อ', 'name'].includes(k)) return 'firstName';
-    if (['lastname', 'นามสกุล', 'surname'].includes(k)) return 'lastName';
+      .replace(/[\s_()\-]/g, '');
+    if (['studentid', 'รหัสนิสิต', 'รหัสนักศึกษา', 'id', 'รหัสนิสิตstudentid'].includes(k)) return 'studentId';
+    if (['email', 'อีเมล', 'อีเมลemail'].includes(k)) return 'email';
+    if (['firstname', 'ชื่อ', 'name', 'ชื่อfirstname'].includes(k)) return 'firstName';
+    if (['lastname', 'นามสกุล', 'surname', 'นามสกุลlastname'].includes(k)) return 'lastName';
     return null;
   }
 

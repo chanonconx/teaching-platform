@@ -16,7 +16,7 @@
         <!-- Result Overview Card -->
         <q-card class="result-card shadow-1 q-mb-lg overflow-hidden">
           <div class="bg-gradient-header text-white q-pa-lg">
-            <div class="row items-center justify-between">
+            <div class="row items-center justify-between" style="gap: 12px">
               <div>
                 <span class="exam-pill q-mb-xs">ผลการสอบ</span>
                 <div class="text-h5 text-weight-bold q-mt-xs">{{ attempt.exam!.title }}</div>

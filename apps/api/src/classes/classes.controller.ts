@@ -6,12 +6,15 @@ import {
   Param,
   Patch,
   Post,
+  Query,
+  Res,
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { Role } from '@prisma/client';
+import { Response } from 'express';
 import { CurrentUser, JwtUser } from '../common/decorators/current-user.decorator';
 import { Roles } from '../common/decorators/roles.decorator';
 import { ClassesService } from './classes.service';
@@ -44,6 +47,20 @@ export class ClassesController {
   @Roles(Role.STUDENT)
   join(@CurrentUser() user: JwtUser, @Body() dto: JoinClassDto) {
     return this.svc.join(user, dto);
+  }
+
+  // ---- template สำหรับนำเข้านิสิต (ต้องอยู่ก่อน :id) ----
+  @Get('import-template')
+  @Roles(Role.TEACHER)
+  async getImportTemplate(
+    @Query('format') format: string = 'xlsx',
+    @Res() res: Response,
+  ) {
+    const isCsv = format?.toLowerCase() === 'csv';
+    const result = await this.svc.getStudentImportTemplate(isCsv ? 'csv' : 'xlsx');
+    res.setHeader('Content-Type', result.mime);
+    res.setHeader('Content-Disposition', `attachment; filename="${result.filename}"`);
+    res.send(result.buffer);
   }
 
   @Get(':id')

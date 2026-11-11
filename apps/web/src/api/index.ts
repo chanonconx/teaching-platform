@@ -45,7 +45,9 @@ d<{ member: ClassMember; created: boolean }>(api.post(`/classes/${id}/members`, 
       api.post(`/classes/${id}/members/import`, fd),
     );
   },
-    removeMember: (id: string, userId: string) => d(api.delete(`/classes/${id}/members/${userId}`)),
+  downloadTemplate: (format: 'xlsx' | 'csv' = 'xlsx') =>
+    api.get(`/classes/import-template?format=${format}`, { responseType: 'blob' }),
+  removeMember: (id: string, userId: string) => d(api.delete(`/classes/${id}/members/${userId}`)),
       approveMember: (id: string, userId: string) => d<ClassMember>(api.patch(`/classes/${id}/members/${userId}/approve`)),
         joinInfo: (classId: string) => d<ClassItem>(api.get(`/classes/join/${classId}`)),
           join: (classId: string, code: string) =>
