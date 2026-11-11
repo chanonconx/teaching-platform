@@ -7,9 +7,9 @@ export const api = axios.create({ baseURL: '/api', timeout: 60_000 });
 
 let refreshing: Promise<string | null> | null = null;
 
-export default defineBoot(({ router }) => {
+export default defineBoot(({ router, store }) => {
   api.interceptors.request.use((config) => {
-    const auth = useAuthStore();
+    const auth = useAuthStore(store);
     if (auth.accessToken && !config.headers.Authorization) {
       config.headers.Authorization = `Bearer ${auth.accessToken}`;
     }
@@ -19,7 +19,7 @@ export default defineBoot(({ router }) => {
   api.interceptors.response.use(
     (res) => res,
     async (error: AxiosError<any>) => {
-      const auth = useAuthStore();
+      const auth = useAuthStore(store);
       const original = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
       const status = error.response?.status;
 

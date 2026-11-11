@@ -3,9 +3,9 @@ import { useSocketStore } from 'stores/socket';
 import { useAuthStore } from 'stores/auth';
 import { watch } from 'vue';
 
-export default defineBoot(() => {
-  const auth = useAuthStore();
-  const socket = useSocketStore();
+export default defineBoot(({ store }) => {
+  const auth = useAuthStore(store);
+  const socket = useSocketStore(store);
   watch(
     () => auth.accessToken,
     (token) => {
