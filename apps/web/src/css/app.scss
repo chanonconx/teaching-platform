@@ -44,7 +44,7 @@ code, kbd, samp, pre, .text-mono {
   }
 }
 
-// 1. Outer Cards & Modals (16px)
+// 1. Outer Cards & Modals (12px)
 .q-card,
 .q-dialog .q-card,
 .form-card,
@@ -63,21 +63,36 @@ code, kbd, samp, pre, .text-mono {
 .empty-selection-card,
 .course-hero {
   border-radius: var(--radius-card) !important;
-  border: 1px solid rgba(226, 232, 240, 0.8);
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.02), 0 4px 16px -2px rgba(15, 23, 42, 0.04);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px -1px rgba(15, 23, 42, 0.03) !important;
 }
 
 .card-banner {
   border-radius: var(--radius-card) var(--radius-card) 0 0 !important;
 }
 
+// Natural, subtle card hover (No neon/purple tint, smooth elevation)
 .card-hover {
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   &:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 12px 28px -4px rgba(79, 70, 229, 0.12), 0 4px 12px -2px rgba(0, 0, 0, 0.04);
-    border-color: rgba(99, 102, 241, 0.3);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.04) !important;
+    border-color: #cbd5e1 !important;
   }
+}
+
+// Natural Shadow Utility Classes
+.shadow-1 {
+  box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.03) !important;
+}
+
+.shadow-2 {
+  box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.04) !important;
+}
+
+.shadow-3,
+.shadow-4 {
+  box-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.07), 0 4px 6px -4px rgba(15, 23, 42, 0.03) !important;
 }
 
 // 2. Buttons, Inputs, Selectors & Controls (10px)

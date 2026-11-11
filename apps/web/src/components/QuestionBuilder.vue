@@ -267,7 +267,7 @@ function removeOption(i: number, j: number) {
 
 <style scoped lang="scss">
 .question-item-card {
-  border-radius: var(--app-radius);
+  border-radius: var(--radius-card, 12px);
   background: #ffffff;
   border: 1px solid rgba(226, 232, 240, 0.9);
 }
@@ -278,17 +278,17 @@ function removeOption(i: number, j: number) {
   font-weight: 700;
   font-size: 13px;
   padding: 4px 10px;
-  border-radius: var(--app-radius);
+  border-radius: var(--radius-badge, 10px);
 }
 
 .empty-questions-box {
   background: #ffffff;
-  border-radius: var(--app-radius);
+  border-radius: var(--radius-card, 12px);
   border: 1px dashed #cbd5e1;
 }
 
 .add-question-bar {
-  border-radius: var(--app-radius);
+  border-radius: var(--radius-card, 12px);
   border: 1px solid #e2e8f0;
 }
 

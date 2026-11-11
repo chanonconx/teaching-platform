@@ -190,7 +190,7 @@ onMounted(load);
   &.student-item-active {
     background: #eef2ff !important;
     border-color: #818cf8 !important;
-    box-shadow: 0 1px 3px rgba(99, 102, 241, 0.12);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
 
     .student-avatar-box {
       background: #4f46e5;

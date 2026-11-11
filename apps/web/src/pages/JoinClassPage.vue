@@ -150,7 +150,7 @@ async function submit() {
 }
 
 .join-card {
-  border-radius: var(--app-radius);
+  border-radius: var(--radius-card, 12px);
   background: #ffffff;
   border: 1px solid rgba(226, 232, 240, 0.9);
 }
@@ -158,7 +158,7 @@ async function submit() {
 .banner-icon-wrap {
   width: 60px;
   height: 60px;
-  border-radius: var(--app-radius);
+  border-radius: var(--radius-control, 12px);
 }
 
 .course-pill {
@@ -173,7 +173,7 @@ async function submit() {
 
 .teacher-box {
   background: #f8fafc;
-  border-radius: var(--app-radius);
+  border-radius: var(--radius-control, 12px);
   border: 1px solid #e2e8f0;
 }
 
@@ -184,6 +184,6 @@ async function submit() {
 .result-icon-wrap {
   width: 72px;
   height: 72px;
-  border-radius: var(--app-radius);
+  border-radius: var(--radius-control, 12px);
 }
 </style>

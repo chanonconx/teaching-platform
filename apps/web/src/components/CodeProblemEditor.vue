@@ -217,7 +217,7 @@ function removeCase(i: number) {
 
 <style scoped lang="scss">
 .testcase-card {
-  border-radius: var(--app-radius);
+  border-radius: var(--radius-card, 12px);
   background: #ffffff;
   border: 1px solid #e2e8f0;
 }
@@ -228,13 +228,13 @@ function removeCase(i: number) {
   font-weight: 700;
   font-size: 11px;
   padding: 3px 8px;
-  border-radius: var(--app-radius);
+  border-radius: var(--radius-badge, 10px);
   font-family: 'JetBrains Mono', monospace;
 }
 
 .empty-cases-box {
   background: #f8fafc;
-  border-radius: var(--app-radius);
+  border-radius: var(--radius-card, 12px);
   border: 1px dashed #cbd5e1;
 }
 
