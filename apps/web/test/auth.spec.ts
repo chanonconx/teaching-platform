@@ -33,3 +33,4 @@ describe('auth store', () => {
     expect(auth.homeRoute).toBe('/s/classes');
   });
 });
+
