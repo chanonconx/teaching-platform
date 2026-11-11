@@ -1,5 +1,13 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsBoolean, IsEmail, IsOptional, IsString, Length, MinLength, ValidateIf } from 'class-validator';
+import {
+  IsBoolean,
+  IsEmail,
+  IsOptional,
+  IsString,
+  Length,
+  MinLength,
+  ValidateIf,
+} from 'class-validator';
 
 export class CreateClassDto {
   @ApiProperty() @IsString() @MinLength(1) name: string;

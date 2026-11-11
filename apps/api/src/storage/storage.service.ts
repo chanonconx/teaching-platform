@@ -39,7 +39,9 @@ export class StorageService implements OnModuleInit {
         await this.client.send(new CreateBucketCommand({ Bucket: this.bucket }));
         this.logger.log(`created bucket ${this.bucket}`);
       } catch (e: any) {
-        this.logger.warn(`cannot reach MinIO (${e?.message}); file features will fail until it is up`);
+        this.logger.warn(
+          `cannot reach MinIO (${e?.message}); file features will fail until it is up`,
+        );
       }
     }
   }

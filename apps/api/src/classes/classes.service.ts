@@ -1,4 +1,9 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { MemberStatus, Role } from '@prisma/client';
 import * as ExcelJS from 'exceljs';
@@ -49,7 +54,8 @@ export class ClassesService {
     const m = await this.prisma.classMember.findUnique({
       where: { classId_userId: { classId, userId: user.id } },
     });
-    if (!m || m.status !== MemberStatus.ACTIVE) throw new ForbiddenException('ไม่ได้เป็นสมาชิกชั้นเรียนนี้');
+    if (!m || m.status !== MemberStatus.ACTIVE)
+      throw new ForbiddenException('ไม่ได้เป็นสมาชิกชั้นเรียนนี้');
     return { class: c, isOwner: false };
   }
 
@@ -196,7 +202,10 @@ export class ClassesService {
   }
 
   private normalizeHeader(h: string): keyof ImportedStudent | null {
-    const k = h.trim().toLowerCase().replace(/[\s_-]/g, '');
+    const k = h
+      .trim()
+      .toLowerCase()
+      .replace(/[\s_-]/g, '');
     if (['studentid', 'รหัสนิสิต', 'รหัสนักศึกษา', 'id'].includes(k)) return 'studentId';
     if (['email', 'อีเมล'].includes(k)) return 'email';
     if (['firstname', 'ชื่อ', 'name'].includes(k)) return 'firstName';
@@ -212,11 +221,13 @@ export class ClassesService {
       await wb.xlsx.load(file.buffer as any);
       const ws = wb.worksheets[0];
       ws.eachRow((row) => {
-        const vals = (row.values as any[]).slice(1).map((v) => (v == null ? '' : String(v?.text ?? v)));
+        const vals = (row.values as any[])
+          .slice(1)
+          .map((v) => (v == null ? '' : String(v?.text ?? v)));
         table.push(vals);
       });
     } else {
-      const parsed = Papa.parse<string[]>(file.buffer.toString('utf8').replace(/^﻿/, ''), {
+      const parsed = Papa.parse<string[]>(file.buffer.toString('utf8').replace(/^\uFEFF/, ''), {
         skipEmptyLines: true,
       });
       table = parsed.data;
@@ -251,9 +262,15 @@ export class ClassesService {
       data: { status: MemberStatus.ACTIVE },
       select: memberSelect,
     });
-    await this.notifications.notify(userId, 'JOIN_APPROVED', 'อนุมัติเข้าชั้นเรียน', `คุณเข้าชั้นเรียน ${c.name} แล้ว`, {
-      classId,
-    });
+    await this.notifications.notify(
+      userId,
+      'JOIN_APPROVED',
+      'อนุมัติเข้าชั้นเรียน',
+      `คุณเข้าชั้นเรียน ${c.name} แล้ว`,
+      {
+        classId,
+      },
+    );
     return m;
   }
 
@@ -278,7 +295,8 @@ export class ClassesService {
   async join(user: JwtUser, dto: JoinClassDto) {
     if (user.role !== Role.STUDENT) throw new ForbiddenException('เฉพาะนิสิตเท่านั้น');
     const c = await this.getClassOrThrow(dto.classId);
-    if (normalizeJoinCode(dto.code) !== c.joinCode) throw new BadRequestException('รหัสชั้นเรียนไม่ถูกต้อง');
+    if (normalizeJoinCode(dto.code) !== c.joinCode)
+      throw new BadRequestException('รหัสชั้นเรียนไม่ถูกต้อง');
 
     const existing = await this.prisma.classMember.findUnique({
       where: { classId_userId: { classId: c.id, userId: user.id } },

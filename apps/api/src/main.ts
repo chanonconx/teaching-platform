@@ -11,7 +11,11 @@ async function bootstrap() {
   app.use(helmet({ crossOriginResourcePolicy: false }));
   app.enableCors({ origin: process.env.WEB_URL?.split(',') ?? true, credentials: true });
   app.useGlobalPipes(
-    new ValidationPipe({ whitelist: true, transform: true, transformOptions: { enableImplicitConversion: true } }),
+    new ValidationPipe({
+      whitelist: true,
+      transform: true,
+      transformOptions: { enableImplicitConversion: true },
+    }),
   );
   app.useGlobalFilters(new HttpExceptionFilter());
 

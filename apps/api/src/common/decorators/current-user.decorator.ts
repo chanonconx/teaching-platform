@@ -7,6 +7,8 @@ export interface JwtUser {
   role: Role;
 }
 
-export const CurrentUser = createParamDecorator((_data: unknown, ctx: ExecutionContext): JwtUser => {
-  return ctx.switchToHttp().getRequest().user;
-});
+export const CurrentUser = createParamDecorator(
+  (_data: unknown, ctx: ExecutionContext): JwtUser => {
+    return ctx.switchToHttp().getRequest().user;
+  },
+);

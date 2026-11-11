@@ -36,12 +36,17 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
       (client.handshake.auth?.token as string) ||
       (client.handshake.headers.authorization?.toString().replace(/^Bearer /, '') ?? '');
     try {
-      const payload = await this.jwt.verifyAsync(token, { secret: this.cfg.get('JWT_ACCESS_SECRET') });
+      const payload = await this.jwt.verifyAsync(token, {
+        secret: this.cfg.get('JWT_ACCESS_SECRET'),
+      });
       const user: SocketUser = { id: payload.sub, role: payload.role };
       client.data.user = user;
       client.join(userRoom(user.id));
       if (user.role === Role.TEACHER) {
-        const classes = await this.prisma.class.findMany({ where: { ownerId: user.id }, select: { id: true } });
+        const classes = await this.prisma.class.findMany({
+          where: { ownerId: user.id },
+          select: { id: true },
+        });
         classes.forEach((c) => client.join(classTeacherRoom(c.id)));
       }
       client.emit('connected', { userId: user.id });

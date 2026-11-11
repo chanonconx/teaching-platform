@@ -1,0 +1,34 @@
+// Global styles
+body {
+  font-family: 'Roboto', 'Sarabun', 'Noto Sans Thai', -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
+.page-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.status-chip {
+  font-weight: 500;
+}
+
+.monaco-wrap {
+  height: 420px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.exam-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0, 0, 0, 0.85);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+}

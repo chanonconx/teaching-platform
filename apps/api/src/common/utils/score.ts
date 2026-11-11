@@ -35,7 +35,11 @@ export function canEditSubmission(params: {
 }
 
 /** คะแนนรวมแบบสัดส่วนน้ำหนัก test case */
-export function weightedScore(maxScore: number, passedWeights: number, totalWeights: number): number {
+export function weightedScore(
+  maxScore: number,
+  passedWeights: number,
+  totalWeights: number,
+): number {
   if (totalWeights <= 0) return 0;
   return round2((maxScore * passedWeights) / totalWeights);
 }

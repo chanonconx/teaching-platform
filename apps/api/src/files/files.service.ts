@@ -1,4 +1,9 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { Role } from '@prisma/client';
 import { JwtUser } from '../common/decorators/current-user.decorator';
 import { PrismaService } from '../prisma/prisma.service';
@@ -40,7 +45,13 @@ export class FilesService {
     const key = this.storage.buildKey(`${prefix}/${user.id}`, file.originalname);
     await this.storage.upload(key, file.buffer, mime);
     return this.prisma.storedFile.create({
-      data: { key, originalName: file.originalname, mimeType: mime, size: file.size, uploadedById: user.id },
+      data: {
+        key,
+        originalName: file.originalname,
+        mimeType: mime,
+        size: file.size,
+        uploadedById: user.id,
+      },
     });
   }
 
@@ -64,12 +75,18 @@ export class FilesService {
       if (!ok) throw new ForbiddenException('ไม่มีสิทธิ์เข้าถึงไฟล์นี้');
     }
     const url = await this.storage.presignedGetUrl(f.key, f.originalName);
-    return { url, file: { id: f.id, originalName: f.originalName, mimeType: f.mimeType, size: f.size } };
+    return {
+      url,
+      file: { id: f.id, originalName: f.originalName, mimeType: f.mimeType, size: f.size },
+    };
   }
 
   private async studentCanAccess(userId: string, fileId: string): Promise<boolean> {
     const memberClassIds = (
-      await this.prisma.classMember.findMany({ where: { userId, status: 'ACTIVE' }, select: { classId: true } })
+      await this.prisma.classMember.findMany({
+        where: { userId, status: 'ACTIVE' },
+        select: { classId: true },
+      })
     ).map((m) => m.classId);
     if (memberClassIds.length === 0) return false;
     const [asg, vid] = await Promise.all([

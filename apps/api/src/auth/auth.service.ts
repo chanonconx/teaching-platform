@@ -74,7 +74,8 @@ export class AuthService {
       where: { tokenHash: hash },
       include: { user: true },
     });
-    if (!stored || stored.expiresAt < new Date()) throw new UnauthorizedException('refresh token ไม่ถูกต้อง');
+    if (!stored || stored.expiresAt < new Date())
+      throw new UnauthorizedException('refresh token ไม่ถูกต้อง');
     await this.prisma.refreshToken.delete({ where: { id: stored.id } });
     return this.issueTokens(stored.user);
   }
@@ -91,14 +92,24 @@ export class AuthService {
   }
 
   private async issueTokens(user: User) {
-    const accessToken = await this.jwt.signAsync({ sub: user.id, email: user.email, role: user.role });
+    const accessToken = await this.jwt.signAsync({
+      sub: user.id,
+      email: user.email,
+      role: user.role,
+    });
     const refreshToken = randomBytes(48).toString('base64url');
     const ttlMs = parseTtlToMs(this.cfg.get<string>('JWT_REFRESH_TTL') ?? '7d');
     await this.prisma.refreshToken.create({
-      data: { userId: user.id, tokenHash: sha256(refreshToken), expiresAt: new Date(Date.now() + ttlMs) },
+      data: {
+        userId: user.id,
+        tokenHash: sha256(refreshToken),
+        expiresAt: new Date(Date.now() + ttlMs),
+      },
     });
     // ล้าง token หมดอายุของผู้ใช้นี้
-    await this.prisma.refreshToken.deleteMany({ where: { userId: user.id, expiresAt: { lt: new Date() } } });
+    await this.prisma.refreshToken.deleteMany({
+      where: { userId: user.id, expiresAt: { lt: new Date() } },
+    });
     return { accessToken, refreshToken, user: publicUser(user) };
   }
 }

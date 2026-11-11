@@ -91,7 +91,9 @@ export class ClassesController {
   @Post(':id/members/import')
   @Roles(Role.TEACHER)
   @ApiConsumes('multipart/form-data')
-  @ApiBody({ schema: { type: 'object', properties: { file: { type: 'string', format: 'binary' } } } })
+  @ApiBody({
+    schema: { type: 'object', properties: { file: { type: 'string', format: 'binary' } } },
+  })
   @UseInterceptors(FileInterceptor('file', { limits: { fileSize: 5 * 1024 * 1024 } }))
   importMembers(
     @CurrentUser() user: JwtUser,
@@ -103,7 +105,11 @@ export class ClassesController {
 
   @Delete(':id/members/:userId')
   @Roles(Role.TEACHER)
-  removeMember(@CurrentUser() user: JwtUser, @Param('id') id: string, @Param('userId') userId: string) {
+  removeMember(
+    @CurrentUser() user: JwtUser,
+    @Param('id') id: string,
+    @Param('userId') userId: string,
+  ) {
     return this.svc.removeMember(id, user, userId);
   }
 

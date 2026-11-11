@@ -1,4 +1,9 @@
-import { generateJoinCode, JOIN_CODE_CHARSET, JOIN_CODE_LENGTH, normalizeJoinCode } from './join-code';
+import {
+  generateJoinCode,
+  JOIN_CODE_CHARSET,
+  JOIN_CODE_LENGTH,
+  normalizeJoinCode,
+} from './join-code';
 
 describe('join-code', () => {
   it('generates 6 chars from the safe charset', () => {

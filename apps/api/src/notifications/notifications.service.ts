@@ -59,12 +59,18 @@ export class NotificationsService {
   }
 
   async markRead(userId: string, id: string) {
-    await this.prisma.notification.updateMany({ where: { id, userId }, data: { readAt: new Date() } });
+    await this.prisma.notification.updateMany({
+      where: { id, userId },
+      data: { readAt: new Date() },
+    });
     return { ok: true };
   }
 
   async markAllRead(userId: string) {
-    await this.prisma.notification.updateMany({ where: { userId, readAt: null }, data: { readAt: new Date() } });
+    await this.prisma.notification.updateMany({
+      where: { userId, readAt: null },
+      data: { readAt: new Date() },
+    });
     return { ok: true };
   }
 }

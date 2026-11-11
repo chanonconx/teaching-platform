@@ -35,18 +35,37 @@ describe('score utils', () => {
     const due = new Date('2026-01-01T00:00:00Z');
     const before = new Date('2025-12-30T00:00:00Z');
     const after = new Date('2026-01-02T00:00:00Z');
-    expect(canEditSubmission({ status: null, now: before, dueAt: due, allowLate: false })).toBe(true);
-    expect(canEditSubmission({ status: null, now: after, dueAt: due, allowLate: false })).toBe(false);
-    expect(canEditSubmission({ status: null, now: after, dueAt: due, allowLate: true })).toBe(true);
-    expect(canEditSubmission({ status: SubmissionStatus.GRADED, now: before, dueAt: due, allowLate: true })).toBe(
+    expect(canEditSubmission({ status: null, now: before, dueAt: due, allowLate: false })).toBe(
+      true,
+    );
+    expect(canEditSubmission({ status: null, now: after, dueAt: due, allowLate: false })).toBe(
       false,
     );
-    expect(canEditSubmission({ status: SubmissionStatus.RETURNED, now: after, dueAt: due, allowLate: true })).toBe(
-      true,
-    );
-    expect(canEditSubmission({ status: SubmissionStatus.SUBMITTED, now: after, dueAt: null, allowLate: false })).toBe(
-      true,
-    );
+    expect(canEditSubmission({ status: null, now: after, dueAt: due, allowLate: true })).toBe(true);
+    expect(
+      canEditSubmission({
+        status: SubmissionStatus.GRADED,
+        now: before,
+        dueAt: due,
+        allowLate: true,
+      }),
+    ).toBe(false);
+    expect(
+      canEditSubmission({
+        status: SubmissionStatus.RETURNED,
+        now: after,
+        dueAt: due,
+        allowLate: true,
+      }),
+    ).toBe(true);
+    expect(
+      canEditSubmission({
+        status: SubmissionStatus.SUBMITTED,
+        now: after,
+        dueAt: null,
+        allowLate: false,
+      }),
+    ).toBe(true);
   });
 
   it('computes weighted score', () => {

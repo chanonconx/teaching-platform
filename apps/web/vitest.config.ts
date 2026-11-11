@@ -1,0 +1,21 @@
+import { defineConfig } from 'vitest/config';
+import path from 'path';
+
+export default defineConfig({
+  test: {
+    environment: 'jsdom',
+    globals: true,
+  },
+  resolve: {
+    alias: {
+      src: path.resolve(__dirname, './src'),
+      components: path.resolve(__dirname, './src/components'),
+      layouts: path.resolve(__dirname, './src/layouts'),
+      pages: path.resolve(__dirname, './src/pages'),
+      assets: path.resolve(__dirname, './src/assets'),
+      boot: path.resolve(__dirname, './src/boot'),
+      stores: path.resolve(__dirname, './src/stores'),
+      '#q-app/wrappers': '@quasar/app-vite/wrappers',
+    },
+  },
+});
