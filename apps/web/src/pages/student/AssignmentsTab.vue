@@ -1,25 +1,62 @@
 <template>
   <div class="q-mt-md">
+    <div class="row items-center justify-between q-mb-md">
+      <div>
+        <div class="text-subtitle1 text-weight-bold text-dark">งานและแบบฝึกหัด ({{ rows.length }})</div>
+        <div class="text-caption text-grey-7">ส่งการบ้าน ตรวจสอบสถานะ และดูคะแนนที่ได้รับ</div>
+      </div>
+    </div>
+
     <q-inner-loading :showing="loading" />
-    <div v-if="!loading && rows.length === 0" class="text-center text-grey q-pa-lg">ยังไม่มีงาน</div>
-    <q-list bordered separator class="rounded-borders bg-white">
-      <q-item v-for="a in rows" :key="a.id" clickable :to="linkFor(a)">
-        <q-item-section avatar>
-          <q-icon :name="a.type === 'CODE' ? 'code' : 'assignment'" :color="a.type === 'CODE' ? 'deep-purple' : 'primary'" />
-        </q-item-section>
-        <q-item-section>
-          <q-item-label>{{ a.title }}</q-item-label>
-          <q-item-label caption>
-            กำหนดส่ง {{ fmtDate(a.dueAt) }}
-            <span v-if="isPastDue(a.dueAt) && !a.allowLate && status(a) === 'NOT_SUBMITTED'" class="text-negative"> · ปิดรับแล้ว</span>
-            <span v-else-if="isPastDue(a.dueAt) && status(a) === 'NOT_SUBMITTED'" class="text-orange"> · เลยกำหนด (หัก {{ a.latePenaltyPct }}%)</span>
-          </q-item-label>
-        </q-item-section>
-        <q-item-section side>
-          <StatusChip :status="status(a)" :extra="a.mySubmission?.finalScore != null ? fmtScore(a.mySubmission.finalScore, a.maxScore) : undefined" />
-        </q-item-section>
-      </q-item>
-    </q-list>
+
+    <div v-if="!loading && rows.length === 0" class="text-center q-pa-xl empty-box">
+      <q-icon name="task" size="48px" color="grey-5" />
+      <div class="text-subtitle1 text-weight-medium text-dark q-mt-sm">ยังไม่มีงานที่มอบหมาย</div>
+      <div class="text-caption text-grey">อาจารย์ยังไม่ได้มอบหมายงานในขณะนี้</div>
+    </div>
+
+    <div v-else class="q-gutter-y-sm">
+      <q-card
+        v-for="a in rows"
+        :key="a.id"
+        class="assignment-row-card card-hover cursor-pointer"
+        @click="$router.push(linkFor(a))"
+      >
+        <div class="row items-center q-pa-md justify-between">
+          <div class="row items-center col-12 col-md-8 no-wrap">
+            <div
+              :class="['icon-bubble q-mr-md flex flex-center', a.type === 'CODE' ? 'bg-purple-1 text-accent' : 'bg-teal-1 text-teal-8']"
+            >
+              <q-icon :name="a.type === 'CODE' ? 'code' : 'assignment'" size="24px" />
+            </div>
+
+            <div class="ellipsis">
+              <div class="row items-center">
+                <span class="text-subtitle1 text-weight-bold text-dark ellipsis">{{ a.title }}</span>
+                <q-badge v-if="a.type === 'CODE'" color="purple-1" text-color="purple-9" class="q-ml-sm badge-pill">
+                  เขียนโค้ด
+                </q-badge>
+              </div>
+              <div class="text-caption text-grey-7 q-mt-xs row items-center q-gutter-x-sm">
+                <span><q-icon name="event" size="14px" class="q-mr-xs" /> กำหนดส่ง {{ fmtDate(a.dueAt) }}</span>
+                <span>·</span>
+                <span>คะแนนเต็ม {{ a.maxScore }}</span>
+                <span v-if="isPastDue(a.dueAt) && !a.allowLate && status(a) === 'NOT_SUBMITTED'" class="text-negative text-weight-medium"> · ปิดรับแล้ว</span>
+                <span v-else-if="isPastDue(a.dueAt) && status(a) === 'NOT_SUBMITTED'" class="text-amber-9 text-weight-medium"> · เลยกำหนดส่ง (หัก {{ a.latePenaltyPct }}%)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-md-4 row items-center justify-end q-mt-sm-none q-gutter-x-sm">
+            <StatusChip
+              :status="status(a)"
+              :extra="a.mySubmission?.finalScore != null ? fmtScore(a.mySubmission.finalScore, a.maxScore) : undefined"
+            />
+            <q-icon name="chevron_right" size="20px" color="grey-5" />
+          </div>
+        </div>
+      </q-card>
+    </div>
   </div>
 </template>
 
@@ -48,3 +85,24 @@ onMounted(async () => {
   }
 });
 </script>
+
+<style scoped lang="scss">
+.assignment-row-card {
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+}
+
+.icon-bubble {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.empty-box {
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px dashed #cbd5e1;
+}
+</style>

@@ -41,9 +41,12 @@
 
       <div class="row q-col-gutter-md q-mb-md">
         <div class="col-6 col-sm-3" v-for="s in summary" :key="s.label">
-          <q-card flat bordered><q-card-section class="q-pa-sm">
-            <div class="text-caption text-grey">{{ s.label }}</div><div class="text-h6" :class="`text-${s.color}`">{{ s.value }}</div>
-          </q-card-section></q-card>
+          <q-card class="stat-card">
+            <q-card-section class="q-pa-md">
+              <div class="text-caption text-grey-7">{{ s.label }}</div>
+              <div class="text-h5 text-weight-bold" :class="`text-${s.color}`">{{ s.value }}</div>
+            </q-card-section>
+          </q-card>
         </div>
       </div>
 

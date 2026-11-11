@@ -14,15 +14,34 @@
       มีคำขอเข้าชั้นเรียนรออนุมัติ {{ pending.length }} คน
     </q-banner>
 
-    <q-table flat bordered :rows="rows" :columns="columns" row-key="id" :filter="filter" :loading="loading" :pagination="{ rowsPerPage: 25 }" dense>
+    <q-table flat bordered :rows="rows" :columns="columns" row-key="id" :filter="filter" :loading="loading" :pagination="{ rowsPerPage: 25 }">
+      <template #body-cell-name="p">
+        <q-td :props="p">
+          <div class="row items-center no-wrap">
+            <q-avatar size="30px" class="bg-indigo-1 text-primary text-weight-bold q-mr-sm">
+              {{ (p.row.user.firstName?.[0] ?? 'ส').toUpperCase() }}
+            </q-avatar>
+            <span class="text-weight-medium text-dark">{{ p.value }}</span>
+          </div>
+        </q-td>
+      </template>
       <template #body-cell-status="p">
         <q-td :props="p">
-          <q-chip dense :color="p.value === 'ACTIVE' ? 'green-2' : 'orange-2'" :label="p.value === 'ACTIVE' ? 'สมาชิก' : 'รออนุมัติ'" />
+          <q-badge
+            rounded
+            :color="p.value === 'ACTIVE' ? 'green-1' : 'amber-1'"
+            :text-color="p.value === 'ACTIVE' ? 'green-9' : 'amber-9'"
+            class="q-px-sm q-py-xs text-weight-medium"
+            :style="{ border: p.value === 'ACTIVE' ? '1px solid #bbf7d0' : '1px solid #fde68a' }"
+          >
+            <q-icon :name="p.value === 'ACTIVE' ? 'check_circle' : 'hourglass_top'" size="13px" class="q-mr-xs" />
+            {{ p.value === 'ACTIVE' ? 'สมาชิก' : 'รออนุมัติ' }}
+          </q-badge>
         </q-td>
       </template>
       <template #body-cell-actions="p">
         <q-td :props="p" class="text-right">
-          <q-btn v-if="p.row.status === 'PENDING'" dense flat color="positive" icon="check" @click="approve(p.row)"><q-tooltip>อนุมัติ</q-tooltip></q-btn>
+          <q-btn v-if="p.row.status === 'PENDING'" dense unelevated color="positive" size="sm" icon="check" label="อนุมัติ" class="q-mr-xs" @click="approve(p.row)" />
           <q-btn dense flat color="negative" icon="person_remove" @click="remove(p.row)"><q-tooltip>ลบออกจากชั้นเรียน</q-tooltip></q-btn>
         </q-td>
       </template>

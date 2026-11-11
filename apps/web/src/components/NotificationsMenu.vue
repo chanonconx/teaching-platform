@@ -3,10 +3,13 @@
     <q-badge v-if="notif.unreadCount > 0" color="red" floating rounded>
       {{ notif.unreadCount > 99 ? '99+' : notif.unreadCount }}
     </q-badge>
-    <q-menu anchor="bottom right" self="top right" :offset="[0, 8]">
+    <q-menu anchor="bottom right" self="top right" :offset="[0, 10]" class="shadow-4" style="border-radius: 16px; overflow: hidden">
       <div style="min-width: 320px; max-width: 380px">
-        <div class="row items-center q-pa-sm bg-grey-1">
-          <div class="text-subtitle2 q-pl-xs">การแจ้งเตือน</div>
+        <div class="row items-center q-pa-md bg-grey-1">
+          <div class="text-subtitle2 text-weight-bold text-dark q-pl-xs">การแจ้งเตือน</div>
+          <q-badge v-if="notif.unreadCount > 0" rounded color="red-1" text-color="red-9" class="q-ml-xs text-weight-bold">
+            {{ notif.unreadCount }} ใหม่
+          </q-badge>
           <q-space />
           <q-btn
             v-if="notif.unreadCount > 0"
@@ -15,7 +18,7 @@
             no-caps
             size="sm"
             color="primary"
-            label="อ่านทั้งหมด"
+            label="ทำเครื่องหมายว่าอ่านแล้ว"
             @click="notif.markAllRead"
           />
         </div>

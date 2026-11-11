@@ -2,31 +2,81 @@
   <q-page class="page-container">
     <q-inner-loading :showing="!cls" />
     <template v-if="cls">
-      <div class="row items-center q-mb-sm">
-        <div>
-          <div class="text-h5">{{ cls.name }}</div>
-          <div class="text-caption text-grey">{{ cls.courseCode }} · ภาค {{ cls.semester }}/{{ cls.academicYear }}</div>
+      <!-- Course Hero Banner -->
+      <div class="course-hero q-pa-lg q-mb-md text-white shadow-2">
+        <div class="row items-center justify-between">
+          <div class="col-12 col-md-8">
+            <div class="row items-center q-gutter-x-sm q-mb-xs">
+              <span class="hero-chip">{{ cls.courseCode }}</span>
+              <span class="hero-chip">ภาคเรียนที่ {{ cls.semester }}/{{ cls.academicYear }}</span>
+              <span v-if="cls.requireApproval" class="hero-chip bg-amber-9 text-white">ต้องอนุมัติสมาชิก</span>
+              <span v-else class="hero-chip bg-emerald-9 text-white">เข้าห้องอัตโนมัติ</span>
+            </div>
+            <div class="text-h4 text-weight-bold q-mt-sm">{{ cls.name }}</div>
+            <div class="text-body2 text-indigo-1 q-mt-xs">
+              อาจารย์ผู้สอน: {{ cls.owner?.firstName }} {{ cls.owner?.lastName }} ({{ cls.owner?.email }})
+            </div>
+          </div>
+
+          <div class="col-12 col-md-4 row items-center justify-end q-gutter-sm q-mt-sm-md">
+            <!-- QR / Join Code Button -->
+            <q-btn
+              unelevated
+              class="bg-white text-primary text-weight-bold shadow-1"
+              icon="qr_code_2"
+              label="QR & รหัสเข้าห้อง"
+              @click="qrDialog = true"
+            />
+            <q-btn
+              flat
+              round
+              class="text-white"
+              icon="settings"
+              style="background: rgba(255, 255, 255, 0.15)"
+              @click="editDialog = true"
+            >
+              <q-tooltip>ตั้งค่าชั้นเรียน</q-tooltip>
+            </q-btn>
+          </div>
         </div>
-        <q-space />
-        <q-btn outline color="primary" icon="qr_code_2" label="QR / รหัสเข้าชั้นเรียน" @click="qrDialog = true" />
-        <q-btn flat round icon="settings" class="q-ml-sm" @click="editDialog = true"><q-tooltip>ตั้งค่าชั้นเรียน</q-tooltip></q-btn>
       </div>
 
-      <q-tabs v-model="tab" dense align="left" class="text-grey" active-color="primary" indicator-color="primary" narrow-indicator>
-        <q-tab name="students" label="นิสิต" icon="people" />
-        <q-tab name="assignments" label="งาน" icon="assignment" />
-        <q-tab name="exams" label="ข้อสอบ" icon="quiz" />
-        <q-tab name="videos" label="คลิป" icon="play_circle" />
-        <q-tab name="dashboard" label="Dashboard" icon="insights" />
-      </q-tabs>
-      <q-separator />
+      <!-- Modern Tabs Bar -->
+      <div class="tabs-card q-pa-xs q-mb-md">
+        <q-tabs
+          v-model="tab"
+          dense
+          align="left"
+          active-color="primary"
+          indicator-color="transparent"
+          active-class="tab-active"
+          class="custom-tabs text-grey-8"
+        >
+          <q-tab name="students" icon="people" label="นิสิตในชั้นเรียน" />
+          <q-tab name="assignments" icon="assignment" label="การบ้านและงาน" />
+          <q-tab name="exams" icon="quiz" label="แบบทดสอบ / สอบ" />
+          <q-tab name="videos" icon="play_circle" label="วิดีโอการสอน" />
+          <q-tab name="dashboard" icon="insights" label="แดชบอร์ดคะแนน" />
+        </q-tabs>
+      </div>
 
+      <!-- Tab Panels -->
       <q-tab-panels v-model="tab" animated class="bg-transparent">
-        <q-tab-panel name="students" class="q-px-none"><StudentsTab :class-id="id" :require-approval="cls.requireApproval" /></q-tab-panel>
-        <q-tab-panel name="assignments" class="q-px-none"><AssignmentsTab :class-id="id" /></q-tab-panel>
-        <q-tab-panel name="exams" class="q-px-none"><ExamsTab :class-id="id" /></q-tab-panel>
-        <q-tab-panel name="videos" class="q-px-none"><VideosTab :class-id="id" /></q-tab-panel>
-        <q-tab-panel name="dashboard" class="q-px-none"><DashboardTab :class-id="id" /></q-tab-panel>
+        <q-tab-panel name="students" class="q-px-none q-py-xs">
+          <StudentsTab :class-id="id" :require-approval="cls.requireApproval" />
+        </q-tab-panel>
+        <q-tab-panel name="assignments" class="q-px-none q-py-xs">
+          <AssignmentsTab :class-id="id" />
+        </q-tab-panel>
+        <q-tab-panel name="exams" class="q-px-none q-py-xs">
+          <ExamsTab :class-id="id" />
+        </q-tab-panel>
+        <q-tab-panel name="videos" class="q-px-none q-py-xs">
+          <VideosTab :class-id="id" />
+        </q-tab-panel>
+        <q-tab-panel name="dashboard" class="q-px-none q-py-xs">
+          <DashboardTab :class-id="id" />
+        </q-tab-panel>
       </q-tab-panels>
 
       <QrDialog v-model="qrDialog" :class-id="id" />
@@ -63,3 +113,39 @@ async function load() {
 }
 onMounted(load);
 </script>
+
+<style scoped lang="scss">
+.course-hero {
+  border-radius: 20px;
+  background: linear-gradient(135deg, #312e81 0%, #4338ca 50%, #6366f1 100%);
+}
+
+.hero-chip {
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(8px);
+  padding: 3px 12px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.tabs-card {
+  background: #ffffff;
+  border-radius: 14px;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+}
+
+.custom-tabs :deep(.q-tab) {
+  border-radius: 10px;
+  margin: 0 4px;
+  min-height: 40px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+:deep(.tab-active) {
+  background: #eef2ff !important;
+  color: #4f46e5 !important;
+  font-weight: 600;
+}
+</style>

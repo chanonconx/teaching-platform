@@ -2,24 +2,54 @@
   <q-page class="page-container">
     <q-inner-loading :showing="!cls" />
     <template v-if="cls">
-      <div class="q-mb-sm">
-        <div class="text-h5">{{ cls.name }}</div>
-        <div class="text-caption text-grey">
-          {{ cls.courseCode }} · ภาค {{ cls.semester }}/{{ cls.academicYear }} · อาจารย์ {{ cls.owner?.firstName }} {{ cls.owner?.lastName }}
+      <!-- Course Hero Banner -->
+      <div class="course-hero q-pa-lg q-mb-md text-white shadow-2">
+        <div class="row items-center justify-between">
+          <div>
+            <div class="row items-center q-gutter-x-sm q-mb-xs">
+              <span class="hero-chip">{{ cls.courseCode }}</span>
+              <span class="hero-chip">ภาคเรียนที่ {{ cls.semester }}/{{ cls.academicYear }}</span>
+            </div>
+            <div class="text-h4 text-weight-bold q-mt-sm">{{ cls.name }}</div>
+            <div class="text-body2 text-teal-1 q-mt-xs">
+              อาจารย์ผู้สอน: {{ cls.owner?.firstName }} {{ cls.owner?.lastName }} ({{ cls.owner?.email }})
+            </div>
+          </div>
         </div>
       </div>
-      <q-tabs v-model="tab" dense align="left" class="text-grey" active-color="primary" indicator-color="primary" narrow-indicator>
-        <q-tab name="assignments" label="งาน" icon="assignment" />
-        <q-tab name="exams" label="ข้อสอบ" icon="quiz" />
-        <q-tab name="videos" label="คลิป" icon="play_circle" />
-        <q-tab name="progress" label="คะแนนของฉัน" icon="insights" />
-      </q-tabs>
-      <q-separator />
+
+      <!-- Modern Tabs Bar -->
+      <div class="tabs-card q-pa-xs q-mb-md">
+        <q-tabs
+          v-model="tab"
+          dense
+          align="left"
+          active-color="teal-8"
+          indicator-color="transparent"
+          active-class="tab-active-student"
+          class="custom-tabs text-grey-8"
+        >
+          <q-tab name="assignments" icon="assignment" label="การบ้านและงาน" />
+          <q-tab name="exams" icon="quiz" label="แบบทดสอบ / สอบ" />
+          <q-tab name="videos" icon="play_circle" label="วิดีโอการสอน" />
+          <q-tab name="progress" icon="insights" label="คะแนนและความคืบหน้า" />
+        </q-tabs>
+      </div>
+
+      <!-- Tab Panels -->
       <q-tab-panels v-model="tab" animated class="bg-transparent">
-        <q-tab-panel name="assignments" class="q-px-none"><StudentAssignmentsTab :class-id="id" /></q-tab-panel>
-        <q-tab-panel name="exams" class="q-px-none"><StudentExamsTab :class-id="id" /></q-tab-panel>
-        <q-tab-panel name="videos" class="q-px-none"><StudentVideosTab :class-id="id" /></q-tab-panel>
-        <q-tab-panel name="progress" class="q-px-none"><StudentProgressTab :class-id="id" /></q-tab-panel>
+        <q-tab-panel name="assignments" class="q-px-none q-py-xs">
+          <StudentAssignmentsTab :class-id="id" />
+        </q-tab-panel>
+        <q-tab-panel name="exams" class="q-px-none q-py-xs">
+          <StudentExamsTab :class-id="id" />
+        </q-tab-panel>
+        <q-tab-panel name="videos" class="q-px-none q-py-xs">
+          <StudentVideosTab :class-id="id" />
+        </q-tab-panel>
+        <q-tab-panel name="progress" class="q-px-none q-py-xs">
+          <StudentProgressTab :class-id="id" />
+        </q-tab-panel>
       </q-tab-panels>
     </template>
   </q-page>
@@ -40,9 +70,47 @@ const route = useRoute();
 const router = useRouter();
 const cls = ref<ClassItem | null>(null);
 const tab = ref((route.query.tab as string) || 'assignments');
+
 watch(tab, (t) => router.replace({ query: { ...route.query, tab: t } }));
 
-onMounted(async () => {
+async function load() {
   cls.value = await classesApi.get(props.id);
-});
+}
+onMounted(load);
 </script>
+
+<style scoped lang="scss">
+.course-hero {
+  border-radius: 20px;
+  background: linear-gradient(135deg, #0f766e 0%, #0d9488 50%, #14b8a6 100%);
+}
+
+.hero-chip {
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(8px);
+  padding: 3px 12px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.tabs-card {
+  background: #ffffff;
+  border-radius: 14px;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+}
+
+.custom-tabs :deep(.q-tab) {
+  border-radius: 10px;
+  margin: 0 4px;
+  min-height: 40px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+:deep(.tab-active-student) {
+  background: #f0fdfa !important;
+  color: #0f766e !important;
+  font-weight: 600;
+}
+</style>

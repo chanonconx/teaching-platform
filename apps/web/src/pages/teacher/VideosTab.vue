@@ -1,31 +1,66 @@
 <template>
   <div class="q-mt-md">
-    <div class="row items-center q-mb-sm">
-      <div class="text-subtitle1">คลิปการสอน ({{ rows.length }})</div>
-      <q-space />
-      <q-btn color="primary" icon="video_call" label="อัปโหลดคลิป" unelevated @click="openForm()" />
+    <div class="row items-center justify-between q-mb-md">
+      <div>
+        <div class="text-subtitle1 text-weight-bold text-dark">วิดีโอและคลิปสื่อการสอน ({{ rows.length }})</div>
+        <div class="text-caption text-grey-7">อัปโหลดวิดีโอบทเรียน กำหนดเงื่อนไขการดู และตรวจสอบสถิติการรับชม</div>
+      </div>
+      <q-btn
+        class="bg-gradient-teal text-white text-weight-bold shadow-1"
+        icon="video_call"
+        label="อัปโหลดคลิปใหม่"
+        unelevated
+        @click="openForm()"
+      />
     </div>
+
     <q-inner-loading :showing="loading" />
-    <div v-if="!loading && rows.length === 0" class="text-center text-grey q-pa-lg">ยังไม่มีคลิป</div>
-    <q-list bordered separator class="rounded-borders bg-white">
-      <q-item v-for="v in rows" :key="v.id" clickable @click="openProgress(v)">
-        <q-item-section avatar><q-icon name="play_circle" color="teal" size="md" /></q-item-section>
-        <q-item-section>
-          <q-item-label>{{ v.title }}</q-item-label>
-          <q-item-label caption>
-            {{ v.durationSec ? fmtDuration(v.durationSec) + ' นาที' : 'ยังไม่ทราบความยาว' }}
-            · {{ v.forceComplete ? 'บังคับดูให้จบ' : 'กรอได้' }} · {{ v.resumePolicy === 'RESUME' ? 'ดูต่อจากที่ค้างไว้' : 'ออกแล้วต้องดูใหม่' }}
-          </q-item-label>
-        </q-item-section>
-        <q-item-section side>
-          <div class="row items-center no-wrap">
-            <q-chip dense color="teal-1">ดูแล้ว {{ v.stats?.viewers ?? 0 }} · จบ {{ v.stats?.completed ?? 0 }} · เฉลี่ย {{ v.stats?.avgPct ?? 0 }}%</q-chip>
-            <q-btn flat dense round icon="edit" @click.stop="openForm(v)" />
-            <q-btn flat dense round icon="delete" color="negative" @click.stop="remove(v)" />
+
+    <div v-if="!loading && rows.length === 0" class="text-center q-pa-xl empty-box">
+      <q-icon name="smart_display" size="48px" color="grey-5" />
+      <div class="text-subtitle1 text-weight-medium text-dark q-mt-sm">ยังไม่มีวิดีโอในชั้นเรียนนี้</div>
+      <div class="text-caption text-grey">กดปุ่ม "อัปโหลดคลิปใหม่" เพื่อเพิ่มคลิปวิดีโอการสอน</div>
+    </div>
+
+    <div v-else class="q-gutter-y-sm">
+      <q-card
+        v-for="v in rows"
+        :key="v.id"
+        class="video-row-card card-hover cursor-pointer"
+        @click="openProgress(v)"
+      >
+        <div class="row items-center q-pa-md justify-between">
+          <div class="row items-center col-12 col-md-8 no-wrap">
+            <div class="icon-bubble bg-teal-1 text-teal-8 q-mr-md flex flex-center">
+              <q-icon name="play_circle" size="26px" />
+            </div>
+
+            <div class="ellipsis">
+              <div class="text-subtitle1 text-weight-bold text-dark ellipsis">{{ v.title }}</div>
+              <div class="text-caption text-grey-7 q-mt-xs row items-center q-gutter-x-sm">
+                <span><q-icon name="schedule" size="14px" class="q-mr-xs" /> {{ v.durationSec ? fmtDuration(v.durationSec) + ' นาที' : 'ยังไม่ทราบความยาว' }}</span>
+                <span>·</span>
+                <span :class="v.forceComplete ? 'text-amber-9' : 'text-grey-6'">{{ v.forceComplete ? 'บังคับดูจบ (ห้ามกรอ)' : 'กรอได้อิสระ' }}</span>
+                <span>·</span>
+                <span>{{ v.resumePolicy === 'RESUME' ? 'ดูต่อจากจุดเดิม' : 'ออกแล้วเริ่มใหม่' }}</span>
+              </div>
+            </div>
           </div>
-        </q-item-section>
-      </q-item>
-    </q-list>
+
+          <div class="col-12 col-md-4 row items-center justify-end q-mt-sm-none q-gutter-x-sm">
+            <q-chip dense rounded color="teal-1" text-color="teal-9" class="text-weight-bold q-px-sm">
+              ดูแล้ว {{ v.stats?.viewers ?? 0 }} คน · จบ {{ v.stats?.completed ?? 0 }} คน ({{ v.stats?.avgPct ?? 0 }}%)
+            </q-chip>
+            <q-btn flat round dense icon="edit" color="grey-7" @click.stop="openForm(v)">
+              <q-tooltip>แก้ไขข้อมูลคลิป</q-tooltip>
+            </q-btn>
+            <q-btn flat round dense icon="delete" color="negative" @click.stop="remove(v)">
+              <q-tooltip>ลบคลิป</q-tooltip>
+            </q-btn>
+          </div>
+        </div>
+      </q-card>
+    </div>
 
     <!-- form -->
     <q-dialog v-model="formDialog">
@@ -166,3 +201,24 @@ async function openProgress(v: Video) {
 }
 onMounted(load);
 </script>
+
+<style scoped lang="scss">
+.video-row-card {
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+}
+
+.icon-bubble {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.empty-box {
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px dashed #cbd5e1;
+}
+</style>

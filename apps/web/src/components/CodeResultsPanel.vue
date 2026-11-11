@@ -41,6 +41,16 @@ const pending = computed(() => props.sub.status === 'QUEUED' || props.sub.status
 const testCaseFor = (id: string) => props.testCases?.find((t) => t.id === id);
 </script>
 
-<style scoped>
-.code-block { background: #f5f5f5; padding: 4px 8px; border-radius: 4px; white-space: pre-wrap; margin: 2px 0 8px; font-size: 12px; }
+<style scoped lang="scss">
+.code-block {
+  background: #0f172a;
+  color: #38bdf8;
+  padding: 8px 12px;
+  border-radius: 8px;
+  white-space: pre-wrap;
+  margin: 4px 0 8px;
+  font-size: 12px;
+  font-family: 'JetBrains Mono', monospace !important;
+  border: 1px solid #1e293b;
+}
 </style>

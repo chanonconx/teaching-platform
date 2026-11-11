@@ -1,14 +1,16 @@
 <template>
   <q-dialog :model-value="modelValue" persistent @update:model-value="$emit('update:modelValue', $event)">
-    <q-card style="min-width: 420px; max-width: 500px">
-      <q-card-section class="row items-center q-pb-none">
-        <div class="text-h6">{{ edit ? 'แก้ไขชั้นเรียน' : 'สร้างชั้นเรียน' }}</div>
+    <q-card style="min-width: 440px; max-width: 500px; border-radius: 20px" class="overflow-hidden">
+      <!-- Dialog Header -->
+      <div class="bg-gradient-primary text-white q-pa-md row items-center">
+        <q-icon :name="edit ? 'edit_note' : 'add_circle'" size="24px" class="q-mr-sm" />
+        <div class="text-subtitle1 text-weight-bold">{{ edit ? 'แก้ไขข้อมูลชั้นเรียน' : 'สร้างชั้นเรียนใหม่' }}</div>
         <q-space />
-        <q-btn icon="close" flat round dense v-close-popup />
-      </q-card-section>
+        <q-btn icon="close" flat round dense class="text-white" v-close-popup />
+      </div>
 
       <q-form @submit.prevent="save">
-        <q-card-section class="q-gutter-y-sm">
+        <q-card-section class="q-gutter-y-md q-pt-lg">
           <q-input
             v-model="form.name"
             label="ชื่อวิชา *"

@@ -8,18 +8,61 @@
     </div>
 
     <div class="row q-col-gutter-md q-mb-md">
-      <div class="col-6 col-sm-3"><q-card flat bordered><q-card-section class="q-pa-sm">
-        <div class="text-caption text-grey">คะแนนรวมงาน</div><div class="text-h5 text-primary">{{ data.summary.totalScore }}<span class="text-caption text-grey">/{{ data.summary.totalMax }}</span></div>
-      </q-card-section></q-card></div>
-      <div class="col-6 col-sm-3"><q-card flat bordered><q-card-section class="q-pa-sm">
-        <div class="text-caption text-grey">ส่งแล้ว</div><div class="text-h5 text-green">{{ data.summary.submitted }}</div>
-      </q-card-section></q-card></div>
-      <div class="col-6 col-sm-3"><q-card flat bordered><q-card-section class="q-pa-sm">
-        <div class="text-caption text-grey">ค้างส่ง</div><div class="text-h5" :class="data.summary.missing ? 'text-negative' : ''">{{ data.summary.missing }}</div>
-      </q-card-section></q-card></div>
-      <div class="col-6 col-sm-3"><q-card flat bordered><q-card-section class="q-pa-sm">
-        <div class="text-caption text-grey">ดูคลิปเฉลี่ย</div><div class="text-h5 text-teal">{{ data.summary.avgWatched }}%</div>
-      </q-card-section></q-card></div>
+      <div class="col-6 col-sm-3">
+        <q-card class="stat-card">
+          <q-card-section class="row items-center no-wrap">
+            <div class="stat-bubble bg-indigo-1 text-primary q-mr-sm flex flex-center">
+              <q-icon name="military_tech" size="22px" />
+            </div>
+            <div>
+              <div class="text-caption text-grey-7">คะแนนรวมงาน</div>
+              <div class="text-h6 text-weight-bold text-primary">{{ data.summary.totalScore }}<span class="text-caption text-grey">/{{ data.summary.totalMax }}</span></div>
+            </div>
+          </q-card-section>
+        </q-card>
+      </div>
+
+      <div class="col-6 col-sm-3">
+        <q-card class="stat-card">
+          <q-card-section class="row items-center no-wrap">
+            <div class="stat-bubble bg-green-1 text-positive q-mr-sm flex flex-center">
+              <q-icon name="task_alt" size="22px" />
+            </div>
+            <div>
+              <div class="text-caption text-grey-7">ส่งแล้ว</div>
+              <div class="text-h6 text-weight-bold text-positive">{{ data.summary.submitted }} <span class="text-caption text-grey">งาน</span></div>
+            </div>
+          </q-card-section>
+        </q-card>
+      </div>
+
+      <div class="col-6 col-sm-3">
+        <q-card class="stat-card">
+          <q-card-section class="row items-center no-wrap">
+            <div class="stat-bubble bg-red-1 text-negative q-mr-sm flex flex-center">
+              <q-icon name="pending_actions" size="22px" />
+            </div>
+            <div>
+              <div class="text-caption text-grey-7">ค้างส่ง</div>
+              <div class="text-h6 text-weight-bold" :class="data.summary.missing ? 'text-negative' : 'text-grey-7'">{{ data.summary.missing }} <span class="text-caption text-grey">งาน</span></div>
+            </div>
+          </q-card-section>
+        </q-card>
+      </div>
+
+      <div class="col-6 col-sm-3">
+        <q-card class="stat-card">
+          <q-card-section class="row items-center no-wrap">
+            <div class="stat-bubble bg-teal-1 text-teal-8 q-mr-sm flex flex-center">
+              <q-icon name="play_circle" size="22px" />
+            </div>
+            <div>
+              <div class="text-caption text-grey-7">ดูคลิปเฉลี่ย</div>
+              <div class="text-h6 text-weight-bold text-teal-8">{{ data.summary.avgWatched }}%</div>
+            </div>
+          </q-card-section>
+        </q-card>
+      </div>
     </div>
 
     <q-card flat bordered class="q-mb-md">
@@ -99,3 +142,17 @@ import StatusChip from './StatusChip.vue';
 
 defineProps<{ data: any; classId: string; teacher?: boolean }>();
 </script>
+
+<style scoped lang="scss">
+.stat-card {
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+}
+
+.stat-bubble {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+}
+</style>
