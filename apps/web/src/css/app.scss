@@ -1,17 +1,15 @@
 // Global modern styles
 @use 'sass:color';
 
-// Nested Pro Design System Radius
-// - Cards & Modals: 16px (Outer boundary)
-// - Inputs, Selectors & Buttons: 10px (Inner controls, looks natural and proportional)
-// - Badges & Chips: 8px (Modern square-pill)
-$radius-card: 16px;
-$radius-control: 10px;
+// Uniform 12px Design System Radius
+// Cards, Modals, Inputs, Buttons, Video Player (lector) unified to 12px
+$radius-card: 12px;
+$radius-control: 12px;
 $radius-badge: 8px;
 
 :root {
-  --radius-card: 16px;
-  --radius-control: 10px;
+  --radius-card: 12px;
+  --radius-control: 12px;
   --radius-badge: 8px;
 }
 

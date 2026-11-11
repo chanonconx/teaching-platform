@@ -19,33 +19,41 @@
                 ผู้ส่งข้อสอบ ({{ submitted.length }} คน)
               </div>
             </div>
-            <q-list class="student-scroll-list">
-              <q-item
+            <div class="student-scroll-list">
+              <div v-if="submitted.length === 0" class="text-grey text-center q-pa-md">
+                ยังไม่มีผู้ส่งข้อสอบ
+              </div>
+              <div
                 v-for="r in submitted"
                 :key="r.student.id"
-                clickable
-                :active="selected?.studentId === r.student.id"
-                active-class="bg-indigo-1"
-                class="student-item"
+                :class="['student-item row items-center no-wrap cursor-pointer', selected?.id === r.attempt!.id ? 'student-item-active' : '']"
                 @click="select(r.attempt!.id)"
               >
-                <q-item-section avatar style="min-width: 44px">
-                  <q-avatar size="34px" class="bg-indigo-1 text-primary text-weight-bold">
-                    {{ (r.student.firstName?.[0] ?? 'น').toUpperCase() }}
-                  </q-avatar>
-                </q-item-section>
-                <q-item-section>
-                  <q-item-label class="text-weight-bold text-dark" style="font-size: 13.5px">{{ r.student.firstName }} {{ r.student.lastName }}</q-item-label>
-                  <q-item-label caption class="text-grey-7 font-mono" style="font-size: 11.5px">{{ r.student.studentId }} · ครั้งที่ {{ r.attempt!.attemptNo }}</q-item-label>
-                </q-item-section>
-                <q-item-section side>
-                  <q-chip dense :color="attemptStatusMeta[r.attempt!.status as AttemptStatus].color" text-color="white" class="text-weight-bold q-px-sm" style="border-radius: var(--radius-badge)">
+                <!-- Avatar -->
+                <div class="student-avatar-box flex flex-center">
+                  {{ (r.student.firstName?.[0] ?? 'น').toUpperCase() }}
+                </div>
+
+                <!-- Info -->
+                <div class="student-info-col col q-ml-sm ellipsis">
+                  <div class="student-name ellipsis">{{ r.student.firstName }} {{ r.student.lastName }}</div>
+                  <div class="student-id font-mono">{{ r.student.studentId }} · ครั้งที่ {{ r.attempt!.attemptNo }}</div>
+                </div>
+
+                <!-- Status Chip -->
+                <div class="student-chip-col q-ml-sm">
+                  <q-chip
+                    dense
+                    :color="attemptStatusMeta[r.attempt!.status as AttemptStatus].color"
+                    text-color="white"
+                    class="text-weight-bold q-px-sm"
+                    style="border-radius: var(--radius-badge); margin: 0"
+                  >
                     {{ r.attempt!.status === 'SUBMITTED' ? 'รอตรวจ' : attemptStatusMeta[r.attempt!.status as AttemptStatus].label }} · {{ r.attempt!.totalScore ?? '-' }}
                   </q-chip>
-                </q-item-section>
-              </q-item>
-              <q-item v-if="submitted.length === 0"><q-item-section class="text-grey text-center q-pa-md">ยังไม่มีผู้ส่งข้อสอบ</q-item-section></q-item>
-            </q-list>
+                </div>
+              </div>
+            </div>
           </q-card>
         </div>
 
@@ -159,31 +167,75 @@ onMounted(load);
 }
 
 .student-item {
-  border-radius: var(--radius-control);
-  transition: all 0.15s ease-in-out;
-  border: 1px solid #f1f5f9;
-  background: #f8fafc;
-  padding: 8px 14px;
-  min-height: 48px;
+  display: flex;
+  align-items: center;
+  padding: 10px 14px;
   margin-bottom: 8px;
+  border-radius: var(--radius-control, 12px);
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  transition: all 0.15s ease-in-out;
+  min-height: 52px;
+  box-sizing: border-box;
 
   &:last-child {
     margin-bottom: 0;
   }
 
   &:hover {
-    background: #f1f5f9;
+    background: #f8fafc;
     border-color: #cbd5e1;
   }
 
   &.student-item-active {
     background: #eef2ff !important;
-    border-color: #c7d2fe !important;
+    border-color: #818cf8 !important;
+    box-shadow: 0 1px 3px rgba(99, 102, 241, 0.12);
 
-    .text-dark {
+    .student-avatar-box {
+      background: #4f46e5;
+      color: #ffffff;
+    }
+
+    .student-name {
       color: #3730a3 !important;
+      font-weight: 700;
     }
   }
+}
+
+.student-avatar-box {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  border-radius: 50%;
+  background: #e0e7ff;
+  color: #4338ca;
+  font-weight: 700;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.student-info-col {
+  min-width: 0;
+}
+
+.student-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1e293b;
+  line-height: 1.25;
+}
+
+.student-id {
+  font-size: 11.5px;
+  color: #64748b;
+  line-height: 1.2;
+  margin-top: 2px;
+}
+
+.student-chip-col {
+  flex-shrink: 0;
 }
 
 .font-mono {
