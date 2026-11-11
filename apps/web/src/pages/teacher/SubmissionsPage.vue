@@ -17,7 +17,7 @@
       </q-breadcrumbs>
 
       <!-- Assignment Header Card -->
-      <div class="header-card q-pa-md q-mb-md shadow-1">
+      <div class="header-card q-mb-md shadow-1">
         <div class="row items-center justify-between">
           <div class="col-12 col-md-7">
             <div class="row items-center q-gutter-x-sm">
@@ -78,7 +78,7 @@
       <div class="row q-col-gutter-md q-mb-md">
         <div class="col-6 col-sm-3" v-for="s in summary" :key="s.label">
           <q-card class="stat-bubble-card shadow-1">
-            <q-card-section class="q-pa-md row items-center no-wrap">
+            <div class="stat-card-inner row items-center no-wrap">
               <div :class="['stat-icon-bubble q-mr-md flex flex-center', s.bg, s.textClass]">
                 <q-icon :name="s.icon" size="24px" />
               </div>
@@ -88,25 +88,26 @@
                   {{ s.value }} <span class="text-caption text-grey font-normal">คน</span>
                 </div>
               </div>
-            </q-card-section>
+            </div>
           </q-card>
         </div>
       </div>
 
-      <!-- Main Grading Layout: 2 Columns -->
+      <!-- Main Grading Layout: 2 Columns with Equal 20px Padding -->
       <div class="row q-col-gutter-md">
         <!-- รายการนิสิต (ซ้าย) -->
         <div class="col-12 col-md-4 col-lg-4">
           <q-card class="student-list-card shadow-1 overflow-hidden">
-            <div class="q-pa-md bg-grey-1 row items-center justify-between border-bottom">
+            <!-- Header (Height: 72px, Padding: 16px 20px) -->
+            <div class="card-header-panel row items-center justify-between">
               <div class="text-subtitle2 text-weight-bold text-dark row items-center">
-                <q-icon name="people" size="18px" class="q-mr-xs text-primary" />
+                <q-icon name="people" size="20px" class="q-mr-xs text-primary" />
                 รายชื่อนิสิต ({{ filteredRows.length }}/{{ rows.length }} คน)
               </div>
             </div>
 
-            <!-- Search box -->
-            <div class="q-pa-sm bg-white border-bottom">
+            <!-- Search box (Padding: 16px 20px) -->
+            <div class="card-search-wrap border-bottom">
               <q-input
                 v-model="search"
                 dense
@@ -118,7 +119,8 @@
               </q-input>
             </div>
 
-            <q-list class="student-scroll-list q-pa-xs">
+            <!-- List of students (Padding: 12px 16px) -->
+            <q-list class="student-scroll-list">
               <div v-if="filteredRows.length === 0" class="text-center text-grey q-pa-lg">
                 ไม่พบนิสิตที่ตรงกับการค้นหา
               </div>
@@ -158,10 +160,10 @@
         <!-- รายละเอียดและการตรวจงาน (ขวา) -->
         <div class="col-12 col-md-8 col-lg-8">
           <q-card v-if="selected" class="review-card shadow-1 overflow-hidden">
-            <!-- Review Card Header -->
-            <div class="q-pa-md bg-grey-1 row items-center justify-between border-bottom">
+            <!-- Review Card Header (Height: 72px, Padding: 16px 20px) -->
+            <div class="card-header-panel row items-center justify-between">
               <div class="row items-center no-wrap">
-                <q-avatar size="44px" class="bg-indigo-1 text-primary text-weight-bold q-mr-md shadow-xs">
+                <q-avatar size="40px" class="bg-indigo-1 text-primary text-weight-bold q-mr-md shadow-xs">
                   {{ (selected.student.firstName?.[0] ?? 'น').toUpperCase() }}
                 </q-avatar>
                 <div>
@@ -185,7 +187,7 @@
             <!-- Body: Submission Content -->
             <template v-if="selected.submission.status !== 'NOT_SUBMITTED'">
               <!-- Code Problem View -->
-              <q-card-section v-if="assignment.type === 'CODE' && assignment.codeProblem?.id">
+              <div v-if="assignment.type === 'CODE' && assignment.codeProblem?.id" class="card-body-section">
                 <div class="text-subtitle2 text-weight-bold text-dark q-mb-sm row items-center">
                   <q-icon name="code" size="20px" class="q-mr-xs text-primary" />
                   โค้ดและผลการทดสอบอัตโนมัติ (Judge0)
@@ -195,16 +197,16 @@
                   :student-id="selected.student.id"
                   @scored="load"
                 />
-              </q-card-section>
+              </div>
 
-              <!-- Standard Assignment Submission Content -->
-              <q-card-section v-else class="q-pa-lg">
+              <!-- Standard Assignment Submission Content (Padding: 20px) -->
+              <div v-else class="card-body-section">
                 <!-- Text Message -->
-                <div class="q-mb-md">
+                <div v-if="selected.submission.text" class="q-mb-md">
                   <div class="text-caption text-weight-bold text-grey-8 q-mb-xs">ข้อความจากนิสิต:</div>
-                  <div class="student-message-box q-pa-md">
+                  <div class="student-message-box">
                     <div class="text-body2 text-dark" style="white-space: pre-wrap">
-                      {{ selected.submission.text || 'ไม่ได้แนบข้อความ' }}
+                      {{ selected.submission.text }}
                     </div>
                   </div>
                 </div>
@@ -214,91 +216,89 @@
                   <div class="text-caption text-weight-bold text-grey-8 q-mb-xs">ไฟล์แนบจากนิสิต:</div>
                   <FileList :files="selected.submission.files ?? []" empty-text="ไม่มีไฟล์แนบในการส่งนี้" />
                 </div>
-              </q-card-section>
+              </div>
 
               <q-separator />
 
-              <!-- Grading Section -->
-              <q-card-section v-if="assignment.type !== 'CODE'" class="q-pa-lg bg-grey-0">
-                <div class="grading-box q-pa-md">
-                  <div class="text-subtitle2 text-weight-bold text-dark q-mb-md row items-center">
-                    <q-icon name="fact_check" size="20px" color="primary" class="q-mr-xs" />
-                    การตรวจและประเมินผลคะแนน
-                  </div>
+              <!-- Grading Section (Padding: 20px, Perfectly Aligned) -->
+              <div v-if="assignment.type !== 'CODE'" class="card-body-section bg-grey-0">
+                <div class="text-subtitle2 text-weight-bold text-dark q-mb-md row items-center">
+                  <q-icon name="fact_check" size="20px" color="primary" class="q-mr-xs" />
+                  การตรวจและประเมินผลคะแนน
+                </div>
 
-                  <div class="row q-col-gutter-md items-center">
-                    <div class="col-12 col-sm-5">
-                      <div class="text-caption text-weight-bold text-grey-8 q-mb-xs">คะแนนที่ได้ *</div>
-                      <q-input
-                        v-model.number="grade.score"
-                        type="number"
-                        outlined
-                        dense
-                        :max="assignment.maxScore"
-                        min="0"
-                        step="0.5"
-                        class="bg-white"
-                      >
-                        <template #append>
-                          <span class="text-caption text-grey-7">/ {{ assignment.maxScore }}</span>
-                        </template>
-                      </q-input>
-                    </div>
-
-                    <div class="col-12 col-sm-7" v-if="selected.submission.isLate && assignment.latePenaltyPct">
-                      <div class="late-penalty-pill q-pa-sm row items-center">
-                        <q-icon name="warning" color="amber-9" size="18px" class="q-mr-xs" />
-                        <span class="text-caption text-amber-10">
-                          ส่งช้า หัก {{ assignment.latePenaltyPct }}% → ได้จริง <b>{{ previewFinal }}</b> คะแนน
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="q-mt-md">
-                    <div class="text-caption text-weight-bold text-grey-8 q-mb-xs">ความคิดเห็น / ข้อเสนอแนะถึงนิสิต</div>
+                <div class="row q-col-gutter-md items-center q-mb-md">
+                  <div class="col-12 col-sm-5">
+                    <div class="text-caption text-weight-bold text-grey-8 q-mb-xs">คะแนนที่ได้ *</div>
                     <q-input
-                      v-model="grade.feedback"
-                      placeholder="เขียนข้อเสนอแนะหรือคำแนะนำสำหรับนิสิต..."
-                      type="textarea"
+                      v-model.number="grade.score"
+                      type="number"
                       outlined
                       dense
-                      rows="3"
-                      autogrow
+                      :max="assignment.maxScore"
+                      min="0"
+                      step="0.5"
                       class="bg-white"
-                    />
+                    >
+                      <template #append>
+                        <span class="text-caption text-grey-7">/ {{ assignment.maxScore }}</span>
+                      </template>
+                    </q-input>
                   </div>
 
-                  <div class="row items-center q-gutter-sm q-mt-md">
-                    <q-btn
-                      color="primary"
-                      unelevated
-                      icon="check"
-                      label="บันทึกคะแนน"
-                      class="text-weight-bold q-px-lg shadow-1"
-                      :loading="saving"
-                      @click="doGrade"
-                    />
-                    <q-btn
-                      outline
-                      color="purple-8"
-                      icon="undo"
-                      label="ส่งคืนให้แก้ไข"
-                      class="text-weight-bold q-px-md"
-                      :loading="saving"
-                      @click="doReturn"
-                    />
+                  <div class="col-12 col-sm-7" v-if="selected.submission.isLate && assignment.latePenaltyPct">
+                    <div class="late-penalty-pill row items-center">
+                      <q-icon name="warning" color="amber-9" size="18px" class="q-mr-xs" />
+                      <span class="text-caption text-amber-10">
+                        ส่งช้า หัก {{ assignment.latePenaltyPct }}% → ได้จริง <b>{{ previewFinal }}</b> คะแนน
+                      </span>
+                    </div>
                   </div>
                 </div>
-              </q-card-section>
+
+                <div>
+                  <div class="text-caption text-weight-bold text-grey-8 q-mb-xs">ความคิดเห็น / ข้อเสนอแนะถึงนิสิต</div>
+                  <q-input
+                    v-model="grade.feedback"
+                    placeholder="เขียนข้อเสนอแนะหรือคำแนะนำสำหรับนิสิต..."
+                    type="textarea"
+                    outlined
+                    dense
+                    rows="3"
+                    autogrow
+                    class="bg-white"
+                  />
+                </div>
+
+                <div class="row items-center q-gutter-sm q-mt-md">
+                  <q-btn
+                    color="primary"
+                    unelevated
+                    icon="check"
+                    label="บันทึกคะแนน"
+                    class="text-weight-bold q-px-lg shadow-1"
+                    :loading="saving"
+                    @click="doGrade"
+                  />
+                  <q-btn
+                    outline
+                    color="purple-8"
+                    icon="undo"
+                    label="ส่งคืนให้แก้ไข"
+                    class="text-weight-bold q-px-md"
+                    :loading="saving"
+                    @click="doReturn"
+                  />
+                </div>
+              </div>
             </template>
 
             <!-- Case: Not submitted yet -->
-            <q-card-section v-else class="text-center q-pa-xl text-grey-6">
+            <div v-else class="text-center q-pa-xl text-grey-6">
               <q-icon name="pending_actions" size="48px" color="grey-4" />
               <div class="text-subtitle1 text-weight-medium text-grey-7 q-mt-sm">นิสิตยังไม่ได้ส่งงานนี้</div>
               <div class="text-caption text-grey-5">เมื่อนิสิตส่งงานแล้ว ข้อมูลและไฟล์จะแสดงในส่วนนี้</div>
-            </q-card-section>
+            </div>
           </q-card>
 
           <!-- Empty state when no student selected -->
@@ -322,7 +322,7 @@
             <q-btn icon="close" flat round dense class="text-white" v-close-popup />
           </div>
 
-          <q-card-section class="q-pa-md">
+          <div class="card-body-section">
             <q-list separator class="rounded-borders">
               <q-item v-for="r in byStudent" :key="r.assignment.id" class="q-py-md">
                 <q-item-section>
@@ -349,7 +349,7 @@
                 </q-item-section>
               </q-item>
             </q-list>
-          </q-card-section>
+          </div>
           <q-card-actions align="right" class="q-pa-md bg-grey-1">
             <q-btn flat label="ปิด" color="grey-7" v-close-popup />
           </q-card-actions>
@@ -415,7 +415,6 @@ async function load() {
   if (selected.value) {
     selected.value = rows.value.find((r) => r.student.id === selected.value!.student.id) ?? null;
   } else if (rows.value.length > 0) {
-    // Select first student by default for instant preview
     select(rows.value[0]!);
   }
 }
@@ -468,6 +467,7 @@ onMounted(load);
   background: #ffffff;
   border-radius: var(--radius-card);
   border: 1px solid rgba(226, 232, 240, 0.9);
+  padding: 20px;
 }
 
 .stat-bubble-card {
@@ -480,6 +480,10 @@ onMounted(load);
     transform: translateY(-2px);
     box-shadow: 0 8px 16px rgba(0, 0, 0, 0.05);
   }
+}
+
+.stat-card-inner {
+  padding: 16px 20px;
 }
 
 .stat-icon-bubble {
@@ -497,7 +501,26 @@ onMounted(load);
   border: 1px solid rgba(226, 232, 240, 0.9);
 }
 
+// Consistent Card Header (Both Left & Right)
+.card-header-panel {
+  padding: 16px 20px;
+  min-height: 72px;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+// Left Card Search Container (Aligned to 20px)
+.card-search-wrap {
+  padding: 16px 20px;
+}
+
+// Right Card Content & Grading Sections (Consistent 20px padding)
+.card-body-section {
+  padding: 20px;
+}
+
 .student-scroll-list {
+  padding: 8px 12px 16px;
   max-height: 600px;
   overflow-y: auto;
 }
@@ -506,6 +529,7 @@ onMounted(load);
   border-radius: var(--radius-control);
   transition: all 0.15s ease-in-out;
   border: 1px solid transparent;
+  padding: 10px 14px;
 
   &:hover {
     background: #f8fafc;
@@ -525,29 +549,29 @@ onMounted(load);
   background: #f8fafc;
   border: 1px solid #e2e8f0;
   border-radius: var(--radius-control);
-}
-
-.grading-box {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: var(--radius-control);
+  padding: 14px 16px;
 }
 
 .late-penalty-pill {
   background: #fef3c7;
   border: 1px solid #fde68a;
   border-radius: var(--radius-badge);
+  padding: 8px 12px;
 }
 
 .toggle-segmented {
   background: #f1f5f9;
   border-radius: var(--radius-control);
-  padding: 2px;
+  padding: 3px;
 }
 
 .badge-pill {
   border-radius: var(--radius-badge);
   font-weight: 600;
+}
+
+.border-bottom {
+  border-bottom: 1px solid #e2e8f0;
 }
 
 .font-mono {

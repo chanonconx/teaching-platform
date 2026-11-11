@@ -13,30 +13,33 @@
         <!-- รายชื่อผู้ส่งข้อสอบ -->
         <div class="col-12 col-md-4">
           <q-card class="form-card overflow-hidden shadow-1">
-            <div class="q-pa-sm bg-grey-1 text-subtitle2 text-weight-bold text-dark border-bottom">
-              ผู้ส่งข้อสอบ ({{ submitted.length }} คน)
+            <div class="card-header-panel row items-center border-bottom">
+              <div class="text-subtitle2 text-weight-bold text-dark row items-center">
+                <q-icon name="assignment_ind" size="20px" class="q-mr-xs text-primary" />
+                ผู้ส่งข้อสอบ ({{ submitted.length }} คน)
+              </div>
             </div>
-            <q-list separator>
+            <q-list separator class="q-pa-xs">
               <q-item
                 v-for="r in submitted"
                 :key="r.student.id"
                 clickable
                 :active="selected?.studentId === r.student.id"
                 active-class="bg-indigo-1"
-                class="q-py-sm"
+                class="student-item q-my-xs"
                 @click="select(r.attempt!.id)"
               >
-                <q-item-section avatar style="min-width: 36px">
-                  <q-avatar size="30px" class="bg-indigo-1 text-primary text-weight-bold">
+                <q-item-section avatar style="min-width: 44px">
+                  <q-avatar size="36px" class="bg-indigo-1 text-primary text-weight-bold">
                     {{ (r.student.firstName?.[0] ?? 'น').toUpperCase() }}
                   </q-avatar>
                 </q-item-section>
                 <q-item-section>
-                  <q-item-label class="text-weight-medium text-dark">{{ r.student.firstName }} {{ r.student.lastName }}</q-item-label>
-                  <q-item-label caption>{{ r.student.studentId }} · ครั้งที่ {{ r.attempt!.attemptNo }}</q-item-label>
+                  <q-item-label class="text-weight-bold text-dark">{{ r.student.firstName }} {{ r.student.lastName }}</q-item-label>
+                  <q-item-label caption class="text-grey-7 font-mono">{{ r.student.studentId }} · ครั้งที่ {{ r.attempt!.attemptNo }}</q-item-label>
                 </q-item-section>
                 <q-item-section side>
-                  <q-chip dense rounded :color="attemptStatusMeta[r.attempt!.status as AttemptStatus].color" text-color="white" class="text-weight-medium">
+                  <q-chip dense :color="attemptStatusMeta[r.attempt!.status as AttemptStatus].color" text-color="white" class="text-weight-bold q-px-sm" style="border-radius: var(--radius-badge)">
                     {{ r.attempt!.status === 'SUBMITTED' ? 'รอตรวจ' : attemptStatusMeta[r.attempt!.status as AttemptStatus].label }} · {{ r.attempt!.totalScore ?? '-' }}
                   </q-chip>
                 </q-item-section>
@@ -50,12 +53,12 @@
         <div class="col-12 col-md-8">
           <template v-if="selected">
             <q-card class="form-card shadow-1 q-mb-md overflow-hidden">
-              <div class="q-pa-md bg-grey-1 row items-center justify-between border-bottom">
+              <div class="card-header-panel row items-center justify-between border-bottom">
                 <div>
                   <div class="text-subtitle1 text-weight-bold text-dark">
                     {{ selected.student?.firstName }} {{ selected.student?.lastName }}
                   </div>
-                  <div class="text-caption text-grey-7">
+                  <div class="text-caption text-grey-7 q-mt-xs">
                     รหัสนิสิต: {{ selected.student?.studentId }} · ส่งเมื่อ {{ fmtDate(selected.submittedAt) }}
                   </div>
                 </div>
@@ -68,9 +71,9 @@
                   </div>
                 </div>
               </div>
-              <q-card-section class="q-pa-md">
+              <div class="card-body-section">
                 <AttemptReview :attempt="selected" gradable :saving="savingQ" @grade="grade" @view-code="viewCode" />
-              </q-card-section>
+              </div>
             </q-card>
           </template>
           <div v-else class="text-grey text-center q-pa-xl form-card bg-white shadow-1">
@@ -137,3 +140,25 @@ async function viewCode(id: string) {
 }
 onMounted(load);
 </script>
+
+<style scoped lang="scss">
+.card-header-panel {
+  padding: 16px 20px;
+  min-height: 72px;
+  background: #f8fafc;
+}
+
+.card-body-section {
+  padding: 20px;
+}
+
+.student-item {
+  border-radius: var(--radius-control);
+  transition: all 0.15s ease-in-out;
+  padding: 10px 14px;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+</style>
