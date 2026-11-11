@@ -119,7 +119,7 @@
               </q-input>
             </div>
 
-            <!-- List of students (Padding: 12px 16px) -->
+            <!-- List of students (Padding: 16px 20px, Perfectly Aligned with Search Box) -->
             <q-list class="student-scroll-list">
               <div v-if="filteredRows.length === 0" class="text-center text-grey q-pa-lg">
                 ไม่พบนิสิตที่ตรงกับการค้นหา
@@ -128,20 +128,20 @@
                 v-for="r in filteredRows"
                 :key="r.student.id"
                 clickable
-                :class="['student-item q-my-xs', selected?.student.id === r.student.id ? 'student-item-active' : '']"
+                :class="['student-item', selected?.student.id === r.student.id ? 'student-item-active' : '']"
                 @click="select(r)"
               >
                 <q-item-section avatar style="min-width: 44px">
-                  <q-avatar size="36px" class="bg-indigo-1 text-primary text-weight-bold">
+                  <q-avatar size="34px" class="bg-indigo-1 text-primary text-weight-bold">
                     {{ (r.student.firstName?.[0] ?? 'น').toUpperCase() }}
                   </q-avatar>
                 </q-item-section>
 
                 <q-item-section>
-                  <q-item-label class="text-weight-bold text-dark ellipsis">
+                  <q-item-label class="text-weight-bold text-dark ellipsis" style="font-size: 13.5px">
                     {{ r.student.firstName }} {{ r.student.lastName }}
                   </q-item-label>
-                  <q-item-label caption class="text-grey-7 font-mono">
+                  <q-item-label caption class="text-grey-7 font-mono" style="font-size: 11.5px">
                     {{ r.student.studentId || 'ไม่มีรหัส' }}
                   </q-item-label>
                 </q-item-section>
@@ -520,7 +520,7 @@ onMounted(load);
 }
 
 .student-scroll-list {
-  padding: 8px 12px 16px;
+  padding: 16px 20px 20px;
   max-height: 600px;
   overflow-y: auto;
 }
@@ -528,11 +528,19 @@ onMounted(load);
 .student-item {
   border-radius: var(--radius-control);
   transition: all 0.15s ease-in-out;
-  border: 1px solid transparent;
-  padding: 10px 14px;
+  border: 1px solid #f1f5f9;
+  background: #f8fafc;
+  padding: 8px 14px;
+  min-height: 48px;
+  margin-bottom: 8px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
 
   &:hover {
-    background: #f8fafc;
+    background: #f1f5f9;
+    border-color: #cbd5e1;
   }
 
   &.student-item-active {

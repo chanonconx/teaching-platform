@@ -19,24 +19,24 @@
                 ผู้ส่งข้อสอบ ({{ submitted.length }} คน)
               </div>
             </div>
-            <q-list separator class="q-pa-xs">
+            <q-list class="student-scroll-list">
               <q-item
                 v-for="r in submitted"
                 :key="r.student.id"
                 clickable
                 :active="selected?.studentId === r.student.id"
                 active-class="bg-indigo-1"
-                class="student-item q-my-xs"
+                class="student-item"
                 @click="select(r.attempt!.id)"
               >
                 <q-item-section avatar style="min-width: 44px">
-                  <q-avatar size="36px" class="bg-indigo-1 text-primary text-weight-bold">
+                  <q-avatar size="34px" class="bg-indigo-1 text-primary text-weight-bold">
                     {{ (r.student.firstName?.[0] ?? 'น').toUpperCase() }}
                   </q-avatar>
                 </q-item-section>
                 <q-item-section>
-                  <q-item-label class="text-weight-bold text-dark">{{ r.student.firstName }} {{ r.student.lastName }}</q-item-label>
-                  <q-item-label caption class="text-grey-7 font-mono">{{ r.student.studentId }} · ครั้งที่ {{ r.attempt!.attemptNo }}</q-item-label>
+                  <q-item-label class="text-weight-bold text-dark" style="font-size: 13.5px">{{ r.student.firstName }} {{ r.student.lastName }}</q-item-label>
+                  <q-item-label caption class="text-grey-7 font-mono" style="font-size: 11.5px">{{ r.student.studentId }} · ครั้งที่ {{ r.attempt!.attemptNo }}</q-item-label>
                 </q-item-section>
                 <q-item-section side>
                   <q-chip dense :color="attemptStatusMeta[r.attempt!.status as AttemptStatus].color" text-color="white" class="text-weight-bold q-px-sm" style="border-radius: var(--radius-badge)">
@@ -152,10 +152,38 @@ onMounted(load);
   padding: 20px;
 }
 
+.student-scroll-list {
+  padding: 16px 20px 20px;
+  max-height: 600px;
+  overflow-y: auto;
+}
+
 .student-item {
   border-radius: var(--radius-control);
   transition: all 0.15s ease-in-out;
-  padding: 10px 14px;
+  border: 1px solid #f1f5f9;
+  background: #f8fafc;
+  padding: 8px 14px;
+  min-height: 48px;
+  margin-bottom: 8px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  &:hover {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+  }
+
+  &.student-item-active {
+    background: #eef2ff !important;
+    border-color: #c7d2fe !important;
+
+    .text-dark {
+      color: #3730a3 !important;
+    }
+  }
 }
 
 .font-mono {
