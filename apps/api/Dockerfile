@@ -19,9 +19,8 @@ COPY apps/api/package.json apps/api/
 RUN pnpm install --filter api --frozen-lockfile --prod
 COPY --from=build /repo/apps/api/dist apps/api/dist
 COPY --from=build /repo/apps/api/prisma apps/api/prisma
-COPY --from=build /repo/node_modules/.pnpm/@prisma+client* /repo/node_modules/.pnpm/
 WORKDIR /repo/apps/api
-RUN npx prisma generate
+RUN npx prisma@6 generate
 EXPOSE 3000
 # รัน migration ก่อน start (idempotent)
-CMD ["sh", "-c", "npx prisma migrate deploy && node dist/main.js"]
+CMD ["sh", "-c", "npx prisma@6 migrate deploy && node dist/main.js"]
