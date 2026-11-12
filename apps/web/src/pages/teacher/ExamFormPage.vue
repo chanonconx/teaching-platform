@@ -236,19 +236,27 @@ async function save() {
     $q.notify({ type: 'warning', message: 'กรุณาเพิ่มข้อสอบอย่างน้อย 1 ข้อ' });
     return;
   }
+  const emptyPromptIdx = questions.value.findIndex((q) => !q.prompt?.trim());
+  if (emptyPromptIdx !== -1) {
+    $q.notify({ type: 'warning', message: `กรุณากรอกโจทย์คำถามในข้อที่ ${emptyPromptIdx + 1}` });
+    return;
+  }
   saving.value = true;
   try {
     const payload = {
       ...form,
       openAt: form.openAt ? new Date(form.openAt).toISOString() : null,
       closeAt: form.closeAt ? new Date(form.closeAt).toISOString() : null,
-      questions: questions.value,
     };
     if (isEdit.value) {
       await examsApi.update(props.eid!, payload);
+      if (!locked.value) {
+        await examsApi.setQuestions(props.eid!, questions.value);
+      }
       $q.notify({ type: 'positive', message: 'บันทึกการแก้ไขชุดข้อสอบสำเร็จ' });
     } else {
-      await examsApi.create(classId.value, payload);
+      const created = await examsApi.create(classId.value, payload);
+      await examsApi.setQuestions(created.id, questions.value);
       $q.notify({ type: 'positive', message: 'สร้างชุดข้อสอบสำเร็จ' });
     }
     await router.replace({ name: 't-class', params: { id: classId.value }, query: { tab: 'exams' } });
