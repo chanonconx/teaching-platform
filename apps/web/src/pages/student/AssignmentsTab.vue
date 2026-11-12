@@ -22,22 +22,22 @@
         class="assignment-row-card card-hover cursor-pointer"
         @click="$router.push(linkFor(a))"
       >
-        <div class="row items-center q-pa-md justify-between">
-          <div class="row items-center col-12 col-md-8 no-wrap">
+        <div class="row items-center q-pa-md justify-between" style="gap: 12px">
+          <div class="row items-center col-12 col-md no-wrap" style="min-width: 0">
             <div
               :class="['icon-bubble q-mr-md flex flex-center', a.type === 'CODE' ? 'bg-purple-1 text-accent' : 'bg-teal-1 text-teal-8']"
             >
               <q-icon :name="a.type === 'CODE' ? 'code' : 'assignment'" size="24px" />
             </div>
 
-            <div class="ellipsis">
-              <div class="row items-center">
+            <div class="ellipsis col">
+              <div class="row items-center no-wrap ellipsis">
                 <span class="text-subtitle1 text-weight-bold text-dark ellipsis">{{ a.title }}</span>
                 <q-badge v-if="a.type === 'CODE'" color="purple-1" text-color="purple-9" class="q-ml-sm badge-pill">
                   เขียนโค้ด
                 </q-badge>
               </div>
-              <div class="text-caption text-grey-7 q-mt-xs row items-center q-gutter-x-sm">
+              <div class="text-caption text-grey-7 q-mt-xs row items-center q-gutter-x-sm wrap">
                 <span><q-icon name="event" size="14px" class="q-mr-xs" /> กำหนดส่ง {{ fmtDate(a.dueAt) }}</span>
                 <span>·</span>
                 <span>คะแนนเต็ม {{ a.maxScore }}</span>
@@ -47,7 +47,7 @@
             </div>
           </div>
 
-          <div class="col-12 col-md-4 row items-center justify-end q-mt-sm-none q-gutter-x-sm">
+          <div class="col-12 col-md-auto row items-center justify-between justify-md-end" style="gap: 8px">
             <StatusChip
               :status="status(a)"
               :extra="a.mySubmission?.finalScore != null ? fmtScore(a.mySubmission.finalScore, a.maxScore) : undefined"

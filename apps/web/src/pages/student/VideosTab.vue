@@ -22,24 +22,24 @@
         class="video-row-card card-hover cursor-pointer"
         @click="$router.push({ name: 's-video', params: { vid: v.id } })"
       >
-        <div class="row items-center q-pa-md justify-between">
-          <div class="row items-center col-12 col-md-8 no-wrap">
+        <div class="row items-center q-pa-md justify-between" style="gap: 12px">
+          <div class="row items-center col-12 col-md no-wrap" style="min-width: 0">
             <div
               :class="['icon-bubble q-mr-md flex flex-center', v.youtubeUrl ? (v.myProgress?.completed ? 'bg-green-1 text-positive' : 'bg-red-1 text-negative') : (v.myProgress?.completed ? 'bg-green-1 text-positive' : 'bg-teal-1 text-teal-8')]"
             >
               <q-icon :name="v.myProgress?.completed ? 'check_circle' : (v.youtubeUrl ? 'smart_display' : 'play_circle')" size="26px" />
             </div>
 
-            <div class="ellipsis" style="width: 100%">
-              <div class="row items-center">
+            <div class="ellipsis col">
+              <div class="row items-center no-wrap ellipsis">
                 <span class="text-subtitle1 text-weight-bold text-dark ellipsis">{{ v.title }}</span>
                 <q-badge v-if="v.youtubeUrl" color="red-1" text-color="red-9" class="q-ml-sm badge-pill" style="border: 1px solid rgba(239, 68, 68, 0.3)">
                   <q-icon name="play_arrow" size="12px" class="q-mr-xs" /> YouTube
                 </q-badge>
               </div>
-              <div class="text-caption text-grey-7 q-mt-xs row items-center q-gutter-x-sm">
+              <div class="text-caption text-grey-7 q-mt-xs row items-center q-gutter-x-sm wrap">
                 <span>{{ v.durationSec ? fmtDuration(v.durationSec) + ' นาที' : 'วิดีโอ' }}</span>
-                <span v-if="v.forceComplete">· <span class="text-amber-9">บังคับดูให้จบ</span></span>
+                <span v-if="v.forceComplete">· <span class="text-amber-9">บังคับดูจบ</span></span>
                 <span v-if="v.resumePolicy === 'RESTART_ON_EXIT'">· <span class="text-grey-7">ออกก่อนต้องเริ่มใหม่</span></span>
               </div>
               <q-linear-progress
@@ -52,7 +52,7 @@
             </div>
           </div>
 
-          <div class="col-12 col-md-4 row items-center justify-end q-mt-sm-none q-gutter-x-sm">
+          <div class="col-12 col-md-auto row items-center justify-between justify-md-end" style="gap: 8px">
             <q-chip
               dense
               rounded

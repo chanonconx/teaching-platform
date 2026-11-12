@@ -22,16 +22,16 @@
         class="exam-row-card card-hover cursor-pointer"
         @click="$router.push(linkFor(e))"
       >
-        <div class="row items-center q-pa-md justify-between">
-          <div class="row items-center col-12 col-md-8 no-wrap">
+        <div class="row items-center q-pa-md justify-between" style="gap: 12px">
+          <div class="row items-center col-12 col-md no-wrap" style="min-width: 0">
             <div
               :class="['icon-bubble q-mr-md flex flex-center', e.antiCheat ? 'bg-red-1 text-negative' : 'bg-teal-1 text-teal-8']"
             >
               <q-icon :name="e.antiCheat ? 'security' : 'quiz'" size="24px" />
             </div>
 
-            <div class="ellipsis">
-              <div class="row items-center">
+            <div class="ellipsis col">
+              <div class="row items-center no-wrap ellipsis">
                 <span class="text-subtitle1 text-weight-bold text-dark ellipsis">{{ e.title }}</span>
                 <q-badge
                   v-if="e.antiCheat"
@@ -43,19 +43,19 @@
                   <q-icon name="shield" size="12px" class="q-mr-xs" /> ตรวจจับการสลับหน้าต่าง (Anti-Cheat)
                 </q-badge>
               </div>
-              <div class="text-caption text-grey-7 q-mt-xs row items-center q-gutter-x-sm">
+              <div class="text-caption text-grey-7 q-mt-xs row items-center q-gutter-x-sm wrap">
                 <span>{{ e._count?.questions ?? 0 }} ข้อ</span>
                 <span>·</span>
                 <span>เต็ม {{ e.totalPoints }} คะแนน</span>
                 <span>·</span>
-                <span><q-icon name="timer" size="14px" class="q-mr-xs" /> {{ e.durationMin ? `${e.durationMin} นาที` : 'ไม่จับเวลา' }}</span>
+                <span><q-icon name="timer" size="14px" class="q-mr-xs" /> {{ e.durationMin ? `${e.durationMin} นาที` : 'ไม่จำกัดเวลา' }}</span>
                 <span>·</span>
                 <span>{{ windowText(e) }}</span>
               </div>
             </div>
           </div>
 
-          <div class="col-12 col-md-4 row items-center justify-end q-mt-sm-none q-gutter-x-sm">
+          <div class="col-12 col-md-auto row items-center justify-between justify-md-end" style="gap: 8px">
             <q-chip
               v-if="e.myAttempt"
               dense
