@@ -30,7 +30,7 @@
         @click="openProgress(v)"
       >
         <div class="row items-center q-pa-md justify-between" style="gap: 12px">
-          <div class="row items-center col-12 col-md-8 no-wrap">
+          <div class="row items-center col-12 col-md no-wrap" style="min-width: 0">
             <div :class="['icon-bubble q-mr-md flex flex-center', v.youtubeUrl ? 'bg-red-1 text-negative' : 'bg-teal-1 text-teal-8']">
               <q-icon :name="v.youtubeUrl ? 'smart_display' : 'movie'" size="26px" />
             </div>
@@ -60,7 +60,7 @@
             </div>
           </div>
 
-          <div class="col-12 col-md-4 row items-center justify-between justify-md-end q-mt-xs q-mt-md-none q-gutter-x-sm">
+          <div class="col-12 col-md-auto row items-center justify-between justify-md-end" style="gap: 8px">
             <q-chip dense rounded color="teal-1" text-color="teal-9" class="text-weight-bold q-px-sm" style="margin: 0">
               ดูแล้ว {{ v.stats?.viewers ?? 0 }} คน · จบ {{ v.stats?.completed ?? 0 }} คน ({{ v.stats?.avgPct ?? 0 }}%)
             </q-chip>

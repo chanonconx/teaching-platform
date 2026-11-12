@@ -4,8 +4,8 @@
     <template v-if="cls">
       <!-- Course Hero Banner -->
       <div class="course-hero q-pa-md q-pa-sm-lg q-mb-md text-white shadow-2">
-        <div class="row items-center justify-between q-col-gutter-sm">
-          <div class="col-12 col-md-8">
+        <div class="row items-center justify-between" style="gap: 12px">
+          <div class="col-12 col-md">
             <div class="row items-center q-gutter-x-sm q-gutter-y-xs q-mb-xs wrap">
               <span class="hero-chip">{{ cls.courseCode }}</span>
               <span class="hero-chip">ภาคเรียนที่ {{ cls.semester }}/{{ cls.academicYear }}</span>
@@ -18,7 +18,7 @@
             </div>
           </div>
 
-          <div class="col-12 col-md-4 row items-center justify-start justify-md-end q-gutter-sm q-mt-xs q-mt-md-none">
+          <div class="col-12 col-md-auto row items-center justify-start justify-md-end no-wrap" style="gap: 10px">
             <!-- QR / Join Code Button -->
             <q-btn
               unelevated

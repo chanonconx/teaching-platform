@@ -30,7 +30,7 @@
         @click="$router.push({ name: 't-submissions', params: { aid: a.id } })"
       >
         <div class="row items-center q-pa-md justify-between" style="gap: 12px">
-          <div class="row items-center col-12 col-md-8 no-wrap">
+          <div class="row items-center col-12 col-md no-wrap" style="min-width: 0">
             <div
               :class="['icon-bubble q-mr-md flex flex-center', a.type === 'CODE' ? 'bg-purple-1 text-accent' : 'bg-indigo-1 text-primary']"
             >
@@ -56,7 +56,7 @@
             </div>
           </div>
 
-          <div class="col-12 col-md-4 row items-center justify-between justify-md-end q-mt-xs q-mt-md-none q-gutter-x-sm">
+          <div class="col-12 col-md-auto row items-center justify-between justify-md-end" style="gap: 8px">
             <q-chip dense rounded color="indigo-1" text-color="primary" class="text-weight-bold q-px-sm" style="margin: 0">
               <q-icon name="send" size="14px" class="q-mr-xs" />
               ส่งแล้ว {{ a._count?.submissions ?? 0 }} คน

@@ -34,6 +34,7 @@ export default defineConfig(() => {
         notify: { position: 'top-right', timeout: 2500 },
         loadingBar: { color: 'primary', size: '3px' },
       },
+      cssAddon: true,
       lang: 'th',
       plugins: ['Notify', 'Dialog', 'Loading', 'LoadingBar', 'LocalStorage'],
     },

@@ -18,8 +18,8 @@
 
       <!-- Assignment Header Card -->
       <div class="header-card q-mb-md shadow-1">
-        <div class="row items-center justify-between">
-          <div class="col-12 col-md-7">
+        <div class="row items-center justify-between" style="gap: 12px">
+          <div class="col-12 col-md">
             <div class="row items-center q-gutter-x-sm">
               <span class="text-h5 text-weight-bold text-dark">{{ assignment.title }}</span>
               <q-badge v-if="assignment.type === 'CODE'" color="purple-1" text-color="purple-9" class="q-px-sm q-py-xs badge-pill" style="border: 1px solid rgba(168, 85, 247, 0.3)">
@@ -46,7 +46,7 @@
             </div>
           </div>
 
-          <div class="col-12 col-md-5 row items-center justify-start justify-md-end q-gutter-sm q-mt-sm q-mt-md-none">
+          <div class="col-12 col-md-auto row items-center justify-start justify-md-end" style="gap: 10px">
             <div class="toggle-segmented">
               <q-btn-toggle
                 v-model="view"
