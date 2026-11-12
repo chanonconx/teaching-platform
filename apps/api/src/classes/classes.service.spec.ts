@@ -139,4 +139,21 @@ describe('ClassesService - join flow', () => {
     });
     expect(prismaMock.classMember.upsert).not.toHaveBeenCalled();
   });
+
+  it('generates CSV import template with BOM and expected headers', async () => {
+    const res = await service.getStudentImportTemplate('csv');
+    expect(res.filename).toBe('student_import_template.csv');
+    expect(res.mime).toBe('text/csv; charset=utf-8');
+    const text = res.buffer.toString('utf8');
+    expect(text.startsWith('\uFEFFstudentId,firstName,lastName,email')).toBe(true);
+    expect(text).toContain('65010001');
+  });
+
+  it('generates Excel (.xlsx) import template as non-empty buffer', async () => {
+    const res = await service.getStudentImportTemplate('xlsx');
+    expect(res.filename).toBe('student_import_template.xlsx');
+    expect(res.mime).toBe('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    expect(Buffer.isBuffer(res.buffer)).toBe(true);
+    expect(res.buffer.length).toBeGreaterThan(1000);
+  });
 });
