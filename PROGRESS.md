@@ -22,6 +22,19 @@ pnpm dev                                   # api :3000 (/api/docs), web :8081
 ```
 
 ## บันทึกการทำงาน (ใหม่สุดอยู่บน)
+### 2026-11-12 (รอบ 6 - Mobile UI Overhaul, Natural Shadows, Button Clipping Fix & Import Templates)
+- **ระบบดาวน์โหลด Template สำหรับนำเข้าไฟล์ (`StudentsTab.vue`, `ClassesController`, `ClassesService`)**:
+  - เพิ่ม Endpoint `GET /classes/import-template?format=xlsx|csv` สร้างไฟล์ตัวอย่างพร้อมใช้งานทั้ง **Excel (.xlsx)** (จัดหัวตารางสี Indigo + คอลัมน์อัตโนมัติ) และ **CSV (.csv)** (UTF-8 BOM เพื่อเปิดบน Excel ภาษาไทยได้อย่างถูกต้อง)
+  - ปรับปรุง `normalizeHeader` ให้รองรับคอลัมน์ภาษาไทยและอังกฤษได้หลากหลายรูปแบบ
+  - เพิ่มกล่องดาวน์โหลดแม่แบบใน Modal นำเข้านิสิตพร้อม Fallback สร้างไฟล์ CSV บนฝั่งเบราว์เซอร์ได้ทันที
+  - เพิ่ม Unit Tests ใน `classes.service.spec.ts` ทดสอบการสร้างไฟล์ CSV และ Excel ครบทั้ง 46 tests
+- **Mobile Responsive & Button Clipping Fix**:
+  - แก้ไขปัญหาปุ่ม Action (เช่น ปุ่ม "+ สร้างงานใหม่") ขอบซ้ายโดนตัดมุมตรงบนมือถือ โดยเปลี่ยน `q-col-gutter-sm` ที่ใส่ Negative Margin มาใช้ CSS standard `gap: 12px` และเพิ่ม `full-width-xs`
+  - จัดระเบียบหัวการ์ดสร้างข้อสอบ (`QuestionBuilder.vue`) และ Test Cases (`CodeProblemEditor.vue`) บนมือถือให้แสดงผล 2 แถวอย่างสะอาดตา ไม่ซ้อนทับกัน
+  - ปรับ Modal Dialog (`ClassFormDialog.vue`) ให้ใช้ `width: 100%; max-width: 480px` ไม่ล้นขอบจอมือถือ
+  - ปรับมุมโค้ง Tab Bar (`ClassPage.vue`), การ์ดส่งงาน/ผลสอบ (`AssignmentPage.vue`, `AttemptResultPage.vue`) ให้ใช้ `--radius-card: 12px` สม่ำเสมอทุกจุด
+  - เปลี่ยนเงาจากสีม่วงสะท้อน (Neon) เป็นเงา Slate ธรรมชาติ (`rgba(15, 23, 42, 0.04-0.08)`) และนำเงาส่วนเกินใต้ปุ่มบันทึกคะแนนออก
+
 ### 2026-11-11 (รอบ 5 - Modern UI Overhaul, YouTube Support, Responsive Fullscreen & Unified 12px Radius)
 - **Modern UI Redesign**:
   - โหลดฟอนต์ **Prompt** (ภาษาไทย), **Plus Jakarta Sans** (หัวเรื่องสากล), และ **JetBrains Mono** (โค้ด/ตัวเลข)
