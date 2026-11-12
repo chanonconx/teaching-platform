@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { ref } from 'vue';
 import { examsApi } from 'src/api';
 import { useSocketStore } from 'stores/socket';
 import type { TeacherDecision, ViolationType } from 'src/types';
@@ -73,7 +73,11 @@ export function useExamGuard(opts: ExamGuardOptions) {
     emitOrRest('exam:heartbeat', { attemptId: opts.attemptId }, () => examsApi.heartbeat(opts.attemptId));
   }
 
-  onMounted(() => {
+  let started = false;
+
+  function start() {
+    if (started) return;
+    started = true;
     socket.emit('exam:join', { attemptId: opts.attemptId });
     offs.push(socket.on('exam:locked', (p) => p.attemptId === opts.attemptId && opts.onLocked(p)));
     offs.push(socket.on('exam:decision', (p) => p.attemptId === opts.attemptId && opts.onDecision(p)));
@@ -87,17 +91,19 @@ export function useExamGuard(opts: ExamGuardOptions) {
     }
     heartbeat();
     hb = setInterval(heartbeat, Math.max(2, opts.heartbeatSec) * 1000);
-  });
+  }
 
-  onBeforeUnmount(() => {
+  function stop() {
+    if (!started) return;
+    started = false;
     document.removeEventListener('visibilitychange', onVisibility);
     window.removeEventListener('blur', onBlur);
     window.removeEventListener('focus', onFocus);
     window.removeEventListener('beforeunload', onBeforeUnload);
     if (hb) clearInterval(hb);
     if (debounce) clearTimeout(debounce);
-    offs.forEach((f) => f());
-  });
+    offs.splice(0).forEach((f) => f());
+  }
 
-  return { away, stop: () => { if (hb) clearInterval(hb); window.removeEventListener('beforeunload', onBeforeUnload); } };
+  return { away, start, stop };
 }

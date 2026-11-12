@@ -46,6 +46,14 @@
     <q-page-container>
       <q-page class="page-container">
         <q-inner-loading :showing="!attempt" />
+        <q-banner v-if="teacherNote" class="bg-indigo-1 text-indigo-10 q-mb-md rounded-borders shadow-1" style="border: 1px solid #c7d2fe">
+          <template #avatar><q-icon name="campaign" color="primary" size="24px" /></template>
+          <div class="text-weight-bold">หมายเหตุจากอาจารย์:</div>
+          <div>{{ teacherNote }}</div>
+          <template #action>
+            <q-btn flat dense label="รับทราบ" color="primary" @click="teacherNote = null" />
+          </template>
+        </q-banner>
         <div v-if="attempt" class="row q-col-gutter-md">
           <!-- navigator -->
           <div class="col-12 col-md-3">
@@ -108,13 +116,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useQuasar } from 'quasar';
 import { examsApi } from 'src/api';
 import { fmtDuration } from 'src/composables/useFormat';
 import { useExamGuard } from 'src/composables/useExamGuard';
-import type { AttemptQuestion, ExamAnswer, ExamAttempt } from 'src/types';
+import type { AttemptQuestion, ExamAnswer, ExamAttempt, TeacherDecision } from 'src/types';
 import ExamCodeQuestion from 'components/ExamCodeQuestion.vue';
 
 const props = defineProps<{ id: string }>();
@@ -123,10 +131,12 @@ const $q = useQuasar();
 const attempt = ref<ExamAttempt | null>(null);
 const current = ref(0);
 const locked = ref(false);
+const teacherNote = ref<string | null>(null);
 const remaining = ref<number | null>(null);
 const saveState = ref<'saved' | 'saving' | 'error'>('saved');
 const answers = ref<Record<string, Partial<ExamAnswer>>>({});
 let tick: ReturnType<typeof setInterval> | undefined;
+let lockPoll: ReturnType<typeof setInterval> | undefined;
 let guard: ReturnType<typeof useExamGuard> | null = null;
 
 const q = computed<AttemptQuestion | undefined>(() => attempt.value?.questions?.[current.value]);
@@ -152,6 +162,8 @@ function onCodeSubmitted(qid: string, codeSubmissionId: string) {
 }
 
 function goResult() {
+  if (tick) clearInterval(tick);
+  if (lockPoll) clearInterval(lockPoll);
   guard?.stop();
   void router.replace({ name: 's-attempt-result', params: { id: props.id } });
 }
@@ -166,6 +178,53 @@ function confirmSubmit() {
     }
   });
 }
+
+function handleDecision(p: { attemptId: string; decision: TeacherDecision; note?: string | null; newAttemptId?: string }) {
+  if (p.decision === 'RESUME') {
+    if (!locked.value) return;
+    locked.value = false;
+    if (guard) guard.away.value = false;
+    if (p.note) teacherNote.value = p.note;
+    $q.notify({
+      type: 'positive',
+      timeout: 6000,
+      message: `อาจารย์ให้สอบต่อ${p.note ? `: ${p.note}` : ''}`,
+    });
+  } else if (p.decision === 'RESTART' && p.newAttemptId) {
+    $q.notify({ type: 'warning', timeout: 5000, message: `อาจารย์ให้เริ่มสอบใหม่ทั้งหมด${p.note ? `: ${p.note}` : ''}` });
+    guard?.stop();
+    void router.replace({ name: 's-attempt', params: { id: p.newAttemptId } }).then(() => window.location.reload());
+  } else if (p.decision === 'CLOSE') {
+    $q.notify({ type: 'negative', timeout: 5000, message: `อาจารย์ปิดการสอบของคุณ${p.note ? `: ${p.note}` : ''}` });
+    goResult();
+  }
+}
+
+watch(
+  locked,
+  (isLocked) => {
+    if (lockPoll) {
+      clearInterval(lockPoll);
+      lockPoll = undefined;
+    }
+    if (!isLocked) return;
+    // Fallback REST polling while locked in case socket event was missed
+    lockPoll = setInterval(async () => {
+      try {
+        const latest = await examsApi.attempt(props.id);
+        if (latest.status === 'IN_PROGRESS') {
+          const lastV = latest.violations?.at(-1);
+          handleDecision({ attemptId: props.id, decision: 'RESUME', note: lastV?.note ?? null });
+        } else if (latest.status !== 'LOCKED') {
+          goResult();
+        }
+      } catch {
+        /* ignore transient network error while polling */
+      }
+    }, 3000);
+  },
+  { immediate: true },
+);
 
 onMounted(async () => {
   const a = await examsApi.attempt(props.id);
@@ -191,23 +250,14 @@ onMounted(async () => {
     onLocked: () => {
       locked.value = true;
     },
-    onDecision: (p) => {
-      if (p.decision === 'RESUME') {
-        locked.value = false;
-        $q.notify({ type: 'positive', message: `อาจารย์ให้สอบต่อ${p.note ? `: ${p.note}` : ''}` });
-      } else if (p.decision === 'RESTART' && p.newAttemptId) {
-        $q.notify({ type: 'warning', message: 'อาจารย์ให้เริ่มสอบใหม่ทั้งหมด' });
-        guard?.stop();
-        void router.replace({ name: 's-attempt', params: { id: p.newAttemptId } }).then(() => window.location.reload());
-      } else if (p.decision === 'CLOSE') {
-        $q.notify({ type: 'negative', message: 'อาจารย์ปิดการสอบของคุณ' });
-        goResult();
-      }
-    },
+    onDecision: handleDecision,
     onFinished: () => goResult(),
   });
+  guard.start();
 });
 onBeforeUnmount(() => {
   if (tick) clearInterval(tick);
+  if (lockPoll) clearInterval(lockPoll);
+  guard?.stop();
 });
 </script>
