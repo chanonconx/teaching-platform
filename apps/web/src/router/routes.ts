@@ -27,6 +27,7 @@ const routes: RouteRecordRaw[] = [
       { path: 'exams/:eid/monitor', name: 't-exam-monitor', component: () => import('pages/teacher/ExamMonitorPage.vue'), props: true },
       { path: 'exams/:eid/grade', name: 't-exam-grade', component: () => import('pages/teacher/ExamGradePage.vue'), props: true },
       { path: 'classes/:id/dashboard/:studentId', name: 't-student-dashboard', component: () => import('pages/teacher/StudentDashboardPage.vue'), props: true },
+      { path: 'videos/:vid', name: 't-video', component: () => import('pages/student/VideoPage.vue'), props: true },
     ],
   },
   {

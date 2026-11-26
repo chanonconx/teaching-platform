@@ -75,6 +75,15 @@ export class StorageService implements OnModuleInit {
     return getSignedUrl(this.publicClient, cmd, { expiresIn: expiresSec });
   }
 
+  async getObjectStream(key: string, range?: string) {
+    const cmd = new GetObjectCommand({
+      Bucket: this.bucket,
+      Key: key,
+      ...(range ? { Range: range } : {}),
+    });
+    return this.client.send(cmd);
+  }
+
   async remove(key: string) {
     await this.client.send(new DeleteObjectCommand({ Bucket: this.bucket, Key: key }));
   }

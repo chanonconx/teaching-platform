@@ -65,6 +65,9 @@
               ดูแล้ว {{ v.stats?.viewers ?? 0 }} คน · จบ {{ v.stats?.completed ?? 0 }} คน ({{ v.stats?.avgPct ?? 0 }}%)
             </q-chip>
             <div class="row items-center no-wrap">
+              <q-btn flat round dense icon="play_circle" color="teal-8" @click.stop="$router.push({ name: 't-video', params: { vid: v.id } })">
+                <q-tooltip>ดูวิดีโอ / เล่นตัวอย่าง</q-tooltip>
+              </q-btn>
               <q-btn flat round dense icon="edit" color="grey-7" @click.stop="openForm(v)">
                 <q-tooltip>แก้ไขข้อมูลคลิป</q-tooltip>
               </q-btn>
@@ -156,11 +159,14 @@
                   alt="YouTube Thumbnail"
                   class="preview-thumb q-mr-md"
                 />
-                <div>
+                <div class="col">
                   <div class="text-caption text-weight-bold text-dark">ตรวจพบวิดีโอ YouTube</div>
                   <div class="text-caption text-mono text-grey-7">ID: {{ currentYoutubeId }}</div>
-                  <div class="text-caption text-positive row items-center q-mt-xs">
-                    <q-icon name="check_circle" size="14px" class="q-mr-xs" /> พร้อมใช้งานและติดตามความคืบหน้า
+                  <div class="text-caption text-teal-9 row items-center q-mt-xs">
+                    <q-icon name="check_circle" size="14px" class="q-mr-xs text-positive" /> รองรับระบบติดตามความคืบหน้าอัตโนมัติ
+                  </div>
+                  <div class="text-caption text-grey-7 q-mt-xs" style="font-size: 11px; line-height: 1.3">
+                    * หมายเหตุ: ต้องเป็นวิดีโอที่เจ้าของเปิดให้อนุญาตเล่นบนเว็บภายนอก (Allow Embedding) หากเป็นคลิปเพลงลิขสิทธิ์บางประเภท YouTube อาจไม่อนุญาตให้เล่นนอกเว็บ
                   </div>
                 </div>
               </div>
@@ -236,6 +242,15 @@
           <q-icon name="insights" size="24px" class="q-mr-sm" />
           <div class="text-subtitle1 text-weight-bold">สถิติการรับชม: {{ progressData?.video.title }}</div>
           <q-space />
+          <q-btn
+            v-if="progressData?.video"
+            flat
+            dense
+            icon="play_circle"
+            label="ดูคลิปวิดีโอ"
+            class="text-white q-mr-sm"
+            @click="$router.push({ name: 't-video', params: { vid: progressData.video.id } })"
+          />
           <q-btn icon="close" flat round dense class="text-white" v-close-popup />
         </div>
 

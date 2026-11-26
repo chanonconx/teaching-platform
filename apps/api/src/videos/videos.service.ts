@@ -129,8 +129,8 @@ export class VideosService {
     } else if (v.fileId) {
       const f = await this.prisma.storedFile.findUnique({ where: { id: v.fileId } });
       if (!f) throw new NotFoundException('ไม่พบไฟล์วิดีโอ');
-      url = await this.storage.presignedGetUrl(f.key, undefined, 4 * 3600);
-      mimeType = f.mimeType;
+      url = `/api/videos/${v.id}/stream`;
+      mimeType = f.mimeType === 'video/quicktime' ? 'video/mp4' : f.mimeType;
       sourceType = 'FILE';
     } else {
       throw new NotFoundException('ไม่พบแหล่งที่มาของวิดีโอ');
@@ -143,6 +143,41 @@ export class VideosService {
           })
         : null;
     return { url, mimeType, sourceType, youtubeUrl: v.youtubeUrl, video: v, progress };
+  }
+
+  async streamMedia(id: string, user: JwtUser, req: any, res: any) {
+    const v = await this.getVideoOrThrow(id);
+    await this.classes.assertMember(v.classId, user);
+    if (!v.fileId) {
+      throw new NotFoundException('วิดีโอนี้ไม่มีไฟล์ให้สตรีม');
+    }
+    const f = await this.prisma.storedFile.findUnique({ where: { id: v.fileId } });
+    if (!f) throw new NotFoundException('ไม่พบไฟล์วิดีโอ');
+
+    const range = req.headers.range as string | undefined;
+    const s3Obj = await this.storage.getObjectStream(f.key, range);
+
+    const mime = f.mimeType === 'video/quicktime' ? 'video/mp4' : (f.mimeType || 'video/mp4');
+    const headers: Record<string, any> = {
+      'Content-Type': mime,
+      'Accept-Ranges': 'bytes',
+      'Cross-Origin-Resource-Policy': 'cross-origin',
+    };
+    if (s3Obj.ContentLength != null) {
+      headers['Content-Length'] = s3Obj.ContentLength;
+    }
+    if (s3Obj.ContentRange) {
+      headers['Content-Range'] = s3Obj.ContentRange;
+      res.writeHead(206, headers);
+    } else {
+      res.writeHead(200, headers);
+    }
+
+    if (s3Obj.Body && typeof (s3Obj.Body as any).pipe === 'function') {
+      (s3Obj.Body as any).pipe(res);
+    } else {
+      res.end();
+    }
   }
 
   async myProgress(id: string, user: JwtUser) {

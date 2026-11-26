@@ -1,6 +1,7 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Put } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Req, Res } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Role } from '@prisma/client';
+import type { Request, Response } from 'express';
 import { CurrentUser, JwtUser } from '../common/decorators/current-user.decorator';
 import { Roles } from '../common/decorators/roles.decorator';
 import { CreateVideoDto, ProgressDto, UpdateVideoDto } from './dto/videos.dto';
@@ -42,6 +43,16 @@ export class VideosController {
   @Get('videos/:id/stream-url')
   streamUrl(@CurrentUser() user: JwtUser, @Param('id') id: string) {
     return this.svc.streamUrl(id, user);
+  }
+
+  @Get('videos/:id/stream')
+  async stream(
+    @CurrentUser() user: JwtUser,
+    @Param('id') id: string,
+    @Req() req: Request,
+    @Res() res: Response,
+  ) {
+    await this.svc.streamMedia(id, user, req, res);
   }
 
   @Get('videos/:id/progress')
