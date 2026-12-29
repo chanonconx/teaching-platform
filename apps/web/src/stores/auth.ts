@@ -24,9 +24,14 @@ export const useAuthStore = defineStore('auth', {
   },
   getters: {
     isLoggedIn: (s) => !!s.accessToken && !!s.user,
+    isAdmin: (s) => s.user?.role === 'ADMIN',
     isTeacher: (s) => s.user?.role === 'TEACHER',
     isStudent: (s) => s.user?.role === 'STUDENT',
-    homeRoute: (s) => (s.user?.role === 'TEACHER' ? '/t/classes' : '/s/classes'),
+    homeRoute: (s) => {
+      if (s.user?.role === 'ADMIN') return '/admin/teachers';
+      if (s.user?.role === 'TEACHER') return '/t/classes';
+      return '/s/classes';
+    },
   },
   actions: {
     persist() {
@@ -51,7 +56,7 @@ export const useAuthStore = defineStore('auth', {
       password: string;
       firstName: string;
       lastName: string;
-      role: 'TEACHER' | 'STUDENT';
+      role?: 'STUDENT';
       studentId?: string | undefined;
     }) {
       const { data } = await api.post('/auth/register', payload);

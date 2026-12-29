@@ -1,4 +1,4 @@
-export type Role = 'TEACHER' | 'STUDENT';
+export type Role = 'ADMIN' | 'TEACHER' | 'STUDENT';
 export type MemberStatus = 'PENDING' | 'ACTIVE' | 'REMOVED';
 export type AssignmentType = 'FILE' | 'CODE';
 export type SubmissionStatus = 'NOT_SUBMITTED' | 'SUBMITTED' | 'LATE' | 'GRADED' | 'RETURNED';
@@ -26,6 +26,13 @@ export interface User {
   lastName: string;
   studentId?: string | null;
   role: Role;
+  isActive?: boolean;
+}
+
+export interface TeacherAccount extends User {
+  isActive: boolean;
+  createdAt: string;
+  _count?: { ownedClasses: number };
 }
 
 export interface ClassItem {

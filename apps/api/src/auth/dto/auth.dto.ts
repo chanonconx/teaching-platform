@@ -7,7 +7,7 @@ export class RegisterDto {
   @ApiProperty() @IsString() @MinLength(6) @MaxLength(72) password: string;
   @ApiProperty() @IsString() @MinLength(1) firstName: string;
   @ApiProperty() @IsString() @MinLength(1) lastName: string;
-  @ApiProperty({ enum: Role }) @IsEnum(Role) role: Role;
+  @ApiPropertyOptional({ enum: Role, default: Role.STUDENT }) @IsOptional() @IsEnum(Role) role?: Role;
   @ApiPropertyOptional() @IsOptional() @IsString() studentId?: string;
 }
 

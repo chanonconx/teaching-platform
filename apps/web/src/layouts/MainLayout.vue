@@ -30,13 +30,13 @@
           <!-- Role chip -->
           <div class="gt-xs q-mr-sm">
             <q-badge
-              :color="auth.isTeacher ? 'indigo-1' : 'teal-1'"
-              :text-color="auth.isTeacher ? 'indigo-9' : 'teal-9'"
+              :color="roleColor.bg"
+              :text-color="roleColor.text"
               class="q-px-sm q-py-xs text-weight-medium"
               style="border: 1px solid rgba(79, 70, 229, 0.2); border-radius: 9999px"
             >
-              <q-icon :name="auth.isTeacher ? 'psychology' : 'school'" size="14px" class="q-mr-xs" />
-              {{ auth.isTeacher ? 'อาจารย์ผู้สอน' : 'นิสิต / นักศึกษา' }}
+              <q-icon :name="roleIcon" size="14px" class="q-mr-xs" />
+              {{ roleLabel }}
             </q-badge>
           </div>
 
@@ -59,11 +59,11 @@
                   <div class="text-weight-bold text-subtitle2 ellipsis">{{ auth.user?.firstName }} {{ auth.user?.lastName }}</div>
                   <div class="text-caption text-grey ellipsis">{{ auth.user?.email }}</div>
                   <q-badge
-                    :color="auth.isTeacher ? 'indigo' : 'teal'"
+                    :color="roleColor.badge"
                     class="q-mt-xs"
                     rounded
                   >
-                    {{ auth.isTeacher ? 'อาจารย์' : 'นิสิต' }}
+                    {{ roleShortLabel }}
                   </q-badge>
                 </div>
               </div>
@@ -107,9 +107,11 @@
             class="nav-item"
           >
             <q-item-section avatar style="min-width: 40px">
-              <q-icon name="dashboard" size="22px" />
+              <q-icon :name="auth.isAdmin ? 'manage_accounts' : 'dashboard'" size="22px" />
             </q-item-section>
-            <q-item-section class="text-weight-medium">ชั้นเรียนของฉัน</q-item-section>
+            <q-item-section class="text-weight-medium">
+              {{ auth.isAdmin ? 'จัดการอาจารย์ผู้สอน' : 'ชั้นเรียนของฉัน' }}
+            </q-item-section>
           </q-item>
         </q-list>
       </div>
@@ -140,6 +142,30 @@ const router = useRouter();
 const drawer = ref(false);
 
 const initials = computed(() => (auth.user?.firstName?.[0] ?? '?').toUpperCase());
+
+const roleLabel = computed(() => {
+  if (auth.isAdmin) return 'ผู้ดูแลระบบ';
+  if (auth.isTeacher) return 'อาจารย์ผู้สอน';
+  return 'นิสิต / นักศึกษา';
+});
+
+const roleShortLabel = computed(() => {
+  if (auth.isAdmin) return 'ผู้ดูแล';
+  if (auth.isTeacher) return 'อาจารย์';
+  return 'นิสิต';
+});
+
+const roleIcon = computed(() => {
+  if (auth.isAdmin) return 'admin_panel_settings';
+  if (auth.isTeacher) return 'psychology';
+  return 'school';
+});
+
+const roleColor = computed(() => {
+  if (auth.isAdmin) return { bg: 'deep-orange-1', text: 'deep-orange-9', badge: 'deep-orange' };
+  if (auth.isTeacher) return { bg: 'indigo-1', text: 'indigo-9', badge: 'indigo' };
+  return { bg: 'teal-1', text: 'teal-9', badge: 'teal' };
+});
 
 onMounted(() => {
   if (auth.isLoggedIn) {

@@ -6,28 +6,18 @@
           <div class="brand-logo-wrap flex flex-center q-mx-auto q-mb-md bg-gradient-primary shadow-3">
             <q-icon name="auto_stories" size="32px" color="white" />
           </div>
-          <div class="text-h5 text-weight-bold text-dark">สร้างบัญชีผู้ใช้งาน</div>
-          <div class="text-body2 text-grey-7 q-mt-xs">เริ่มต้นใช้งานแพลตฟอร์มการสอน EduSphere</div>
+          <div class="text-h5 text-weight-bold text-dark">ลงทะเบียนนิสิต / นักศึกษา</div>
+          <div class="text-body2 text-grey-7 q-mt-xs">สร้างบัญชีผู้ใช้งานสำหรับนิสิตในแพลตฟอร์ม EduSphere</div>
         </q-card-section>
 
         <q-form @submit="submit">
           <q-card-section class="q-gutter-y-md">
-            <div>
-              <div class="text-caption text-weight-medium text-grey-8 q-mb-xs">บทบาทของคุณ</div>
-              <q-btn-toggle
-                v-model="form.role"
-                spread
-                unelevated
-                toggle-color="primary"
-                color="grey-3"
-                text-color="grey-8"
-                class="role-toggle"
-                :options="[
-                  { label: 'นิสิต / นักศึกษา', value: 'STUDENT', icon: 'school' },
-                  { label: 'อาจารย์ผู้สอน', value: 'TEACHER', icon: 'psychology' },
-                ]"
-              />
-            </div>
+            <q-banner dense rounded class="bg-indigo-1 text-indigo-9 text-caption">
+              <template #avatar>
+                <q-icon name="info" color="primary" size="20px" />
+              </template>
+              บัญชีอาจารย์ผู้สอนต้องสร้างโดยผู้ดูแลระบบเท่านั้น
+            </q-banner>
 
             <div class="row q-col-gutter-sm">
               <div class="col-6">
@@ -40,7 +30,7 @@
               </div>
             </div>
 
-            <div v-if="form.role === 'STUDENT'">
+            <div>
               <div class="text-caption text-weight-medium text-grey-8 q-mb-xs">รหัสนิสิต / นักศึกษา</div>
               <q-input
                 v-model="form.studentId"
@@ -119,7 +109,6 @@ const loading = ref(false);
 const req = (v: string) => !!v || 'จำเป็นต้องกรอก';
 
 const form = reactive({
-  role: 'STUDENT' as 'STUDENT' | 'TEACHER',
   firstName: '',
   lastName: '',
   studentId: '',
@@ -132,7 +121,7 @@ async function submit() {
   try {
     await auth.register({
       ...form,
-      studentId: form.role === 'STUDENT' ? form.studentId : undefined,
+      role: 'STUDENT',
     });
     await router.replace((route.query.redirect as string) || auth.homeRoute);
   } catch {

@@ -11,6 +11,7 @@ import type {
   Notification,
   StoredFile,
   Submission,
+  TeacherAccount,
   TestCase,
   User,
   Video,
@@ -159,4 +160,14 @@ export const notificationsApi = {
   list: (unread = false) => d<Notification[]>(api.get('/notifications', { params: unread ? { unread: 'true' } : {} })),
   read: (id: string) => d(api.patch(`/notifications/${id}/read`)),
   readAll: () => d(api.patch('/notifications/read-all')),
+};
+
+export const adminApi = {
+  listTeachers: () => d<TeacherAccount[]>(api.get('/admin/teachers')),
+  createTeacher: (body: { email: string; password: string; firstName: string; lastName: string }) =>
+    d<TeacherAccount>(api.post('/admin/teachers', body)),
+  setTeacherStatus: (id: string, isActive: boolean) =>
+    d<TeacherAccount>(api.patch(`/admin/teachers/${id}/status`, { isActive })),
+  resetTeacherPassword: (id: string, password: string) =>
+    d<{ ok: boolean }>(api.patch(`/admin/teachers/${id}/password`, { password })),
 };

@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { Role, User } from '@prisma/client';
@@ -29,6 +29,7 @@ export function publicUser(u: User) {
     lastName: u.lastName,
     studentId: u.studentId,
     role: u.role,
+    isActive: u.isActive,
   };
 }
 
@@ -41,9 +42,13 @@ export class AuthService {
   ) {}
 
   async register(dto: RegisterDto) {
+    const role = dto.role ?? Role.STUDENT;
+    if (role !== Role.STUDENT) {
+      throw new ForbiddenException('เฉพาะนิสิตเท่านั้นที่สามารถสมัครสมาชิกด้วยตนเองได้ กรุณาติดต่อผู้ดูแลระบบเพื่อสร้างบัญชีอาจารย์');
+    }
     const exists = await this.prisma.user.findUnique({ where: { email: dto.email.toLowerCase() } });
     if (exists) throw new ConflictException('อีเมลนี้ถูกใช้แล้ว');
-    if (dto.role === Role.STUDENT && dto.studentId) {
+    if (dto.studentId) {
       const sid = await this.prisma.user.findUnique({ where: { studentId: dto.studentId } });
       if (sid) throw new ConflictException('รหัสนิสิตนี้ถูกใช้แล้ว');
     }
@@ -53,8 +58,8 @@ export class AuthService {
         passwordHash: await bcrypt.hash(dto.password, BCRYPT_COST),
         firstName: dto.firstName,
         lastName: dto.lastName,
-        role: dto.role,
-        studentId: dto.role === Role.STUDENT ? dto.studentId || null : null,
+        role: Role.STUDENT,
+        studentId: dto.studentId || null,
       },
     });
     return this.issueTokens(user);
@@ -64,6 +69,9 @@ export class AuthService {
     const user = await this.prisma.user.findUnique({ where: { email: dto.email.toLowerCase() } });
     if (!user || !(await bcrypt.compare(dto.password, user.passwordHash))) {
       throw new UnauthorizedException('อีเมลหรือรหัสผ่านไม่ถูกต้อง');
+    }
+    if (!user.isActive) {
+      throw new ForbiddenException('บัญชีของคุณถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ');
     }
     return this.issueTokens(user);
   }
@@ -76,6 +84,9 @@ export class AuthService {
     });
     if (!stored || stored.expiresAt < new Date())
       throw new UnauthorizedException('refresh token ไม่ถูกต้อง');
+    if (!stored.user.isActive) {
+      throw new ForbiddenException('บัญชีของคุณถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ');
+    }
     await this.prisma.refreshToken.delete({ where: { id: stored.id } });
     return this.issueTokens(stored.user);
   }

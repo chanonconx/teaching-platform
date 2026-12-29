@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { Role } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 import { BCRYPT_COST } from '../auth/auth.service';
@@ -70,6 +70,86 @@ export class UsersService {
     if (!(await bcrypt.compare(oldPassword, u.passwordHash))) {
       throw new NotFoundException('รหัสผ่านเดิมไม่ถูกต้อง');
     }
+    await this.prisma.user.update({
+      where: { id },
+      data: { passwordHash: await bcrypt.hash(newPassword, BCRYPT_COST) },
+    });
+    return { ok: true };
+  }
+
+  async listTeachers() {
+    return this.prisma.user.findMany({
+      where: { role: Role.TEACHER },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        email: true,
+        firstName: true,
+        lastName: true,
+        role: true,
+        isActive: true,
+        createdAt: true,
+        _count: { select: { ownedClasses: true } },
+      },
+    });
+  }
+
+  async createTeacher(dto: { email: string; password: string; firstName: string; lastName: string }) {
+    const email = dto.email.trim().toLowerCase();
+    const exists = await this.prisma.user.findUnique({ where: { email } });
+    if (exists) throw new ConflictException('อีเมลนี้ถูกใช้แล้ว');
+    return this.prisma.user.create({
+      data: {
+        email,
+        passwordHash: await bcrypt.hash(dto.password, BCRYPT_COST),
+        firstName: dto.firstName.trim(),
+        lastName: dto.lastName.trim(),
+        role: Role.TEACHER,
+        isActive: true,
+      },
+      select: {
+        id: true,
+        email: true,
+        firstName: true,
+        lastName: true,
+        role: true,
+        isActive: true,
+        createdAt: true,
+        _count: { select: { ownedClasses: true } },
+      },
+    });
+  }
+
+  async setTeacherStatus(id: string, isActive: boolean) {
+    const teacher = await this.prisma.user.findFirst({
+      where: { id, role: Role.TEACHER },
+    });
+    if (!teacher) throw new NotFoundException('ไม่พบบัญชีอาจารย์');
+    const updated = await this.prisma.user.update({
+      where: { id },
+      data: { isActive },
+      select: {
+        id: true,
+        email: true,
+        firstName: true,
+        lastName: true,
+        role: true,
+        isActive: true,
+        createdAt: true,
+        _count: { select: { ownedClasses: true } },
+      },
+    });
+    if (!isActive) {
+      await this.prisma.refreshToken.deleteMany({ where: { userId: id } });
+    }
+    return updated;
+  }
+
+  async resetTeacherPassword(id: string, newPassword: string) {
+    const teacher = await this.prisma.user.findFirst({
+      where: { id, role: Role.TEACHER },
+    });
+    if (!teacher) throw new NotFoundException('ไม่พบบัญชีอาจารย์');
     await this.prisma.user.update({
       where: { id },
       data: { passwordHash: await bcrypt.hash(newPassword, BCRYPT_COST) },

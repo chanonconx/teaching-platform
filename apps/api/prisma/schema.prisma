@@ -8,6 +8,7 @@ datasource db {
 }
 
 enum Role {
+  ADMIN
   TEACHER
   STUDENT
 }
@@ -97,6 +98,7 @@ model User {
   lastName     String
   studentId    String?  @unique
   role         Role
+  isActive     Boolean  @default(true)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 

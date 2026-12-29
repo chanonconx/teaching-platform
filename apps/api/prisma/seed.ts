@@ -7,6 +7,12 @@ const prisma = new PrismaClient();
 async function main() {
   const password = await bcrypt.hash('password', 10);
 
+  const admin = await prisma.user.upsert({
+    where: { email: 'admin@test.com' },
+    update: {},
+    create: { email: 'admin@test.com', passwordHash: password, firstName: 'ผู้ดูแล', lastName: 'ระบบ', role: Role.ADMIN },
+  });
+
   const teacher = await prisma.user.upsert({
     where: { email: 'teacher@test.com' },
     update: {},
@@ -94,7 +100,7 @@ async function main() {
     console.log('demo assignments + exam created');
   }
 
-  console.log('seeded: teacher@test.com / password, s1..s5@test.com / password, class code DEMO42');
+  console.log('seeded: admin@test.com / password, teacher@test.com / password, s1..s5@test.com / password, class code DEMO42', { adminId: admin.id });
 }
 
 main()

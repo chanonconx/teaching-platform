@@ -12,6 +12,15 @@ const routes: RouteRecordRaw[] = [
     ],
   },
   {
+    path: '/admin',
+    component: () => import('layouts/MainLayout.vue'),
+    meta: { requiresAuth: true, role: 'ADMIN' },
+    children: [
+      { path: '', redirect: '/admin/teachers' },
+      { path: 'teachers', name: 'admin-teachers', component: () => import('pages/admin/TeachersPage.vue') },
+    ],
+  },
+  {
     path: '/t',
     component: () => import('layouts/MainLayout.vue'),
     meta: { requiresAuth: true, role: 'TEACHER' },
